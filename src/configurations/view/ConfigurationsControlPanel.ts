@@ -82,12 +82,14 @@ export class ConfigurationsControlPanel extends SolarSystemModelsPanel {
     const preset1Combo = new ComboBox(model.preset1IndexProperty, observer1Items, listParent, {
       ...SOLAR_SYSTEM_MODELS_COMBO_BOX_OPTIONS,
       accessibleName: a11y.controls.observerPlanetStringProperty,
+      accessibleHelpText: a11y.controls.observerPlanetHelpTextStringProperty,
     });
     preset1Combo.addLinkedElement(model.preset1IndexProperty);
 
     const preset2Combo = new ComboBox(model.preset2IndexProperty, observer2Items, listParent, {
       ...SOLAR_SYSTEM_MODELS_COMBO_BOX_OPTIONS,
       accessibleName: a11y.controls.targetPlanetStringProperty,
+      accessibleHelpText: a11y.controls.targetPlanetHelpTextStringProperty,
     });
     preset2Combo.addLinkedElement(model.preset2IndexProperty);
 
@@ -124,6 +126,7 @@ export class ConfigurationsControlPanel extends SolarSystemModelsPanel {
         delta: 0.01,
         numberDisplayOptions: { decimalPlaces: 2 },
         accessibleName: a11y.controls.observerAxisStringProperty,
+        accessibleHelpText: a11y.controls.observerAxisHelpTextStringProperty,
       }),
     );
     const axis2Control = new NumberControl(
@@ -134,6 +137,7 @@ export class ConfigurationsControlPanel extends SolarSystemModelsPanel {
         delta: 0.01,
         numberDisplayOptions: { decimalPlaces: 2 },
         accessibleName: a11y.controls.targetAxisStringProperty,
+        accessibleHelpText: a11y.controls.targetAxisHelpTextStringProperty,
       }),
     );
 
@@ -212,6 +216,7 @@ export class ConfigurationsControlPanel extends SolarSystemModelsPanel {
       content: new Text(s.resetTimeStringProperty, { ...labelOpts, fill: LIGHT_SURFACE_TEXT_FILL }),
       listener: () => model.resetTime(),
       accessibleName: a11y.controls.resetTimeStringProperty,
+      accessibleContextResponse: a11y.responses.timeResetStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
     });
 
@@ -240,6 +245,7 @@ export class ConfigurationsControlPanel extends SolarSystemModelsPanel {
       spacing: 8,
       stretch: false,
       accessibleName: a11y.controls.eventActionStringProperty,
+      accessibleHelpText: a11y.controls.eventActionHelpTextStringProperty,
     });
 
     // ── Pause time control ────────────────────────────────────────────────
@@ -251,6 +257,7 @@ export class ConfigurationsControlPanel extends SolarSystemModelsPanel {
         delta: 1,
         numberDisplayOptions: { decimalPlaces: 0 },
         accessibleName: a11y.controls.pauseTimeStringProperty,
+        accessibleHelpText: a11y.controls.pauseTimeHelpTextStringProperty,
       }),
     );
 

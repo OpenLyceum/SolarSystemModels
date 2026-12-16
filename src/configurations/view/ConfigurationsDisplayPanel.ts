@@ -43,7 +43,13 @@ export class ConfigurationsDisplayPanel extends SolarSystemModelsPanel {
         ...LABEL_OPTS,
         maxWidth: PANEL_WIDTH - 60,
       }),
-      { ...CHECKBOX_OPTS, accessibleName: a11y.controls.snapToEventsStringProperty },
+      {
+        ...CHECKBOX_OPTS,
+        accessibleName: a11y.controls.snapToEventsStringProperty,
+        accessibleHelpText: a11y.controls.snapToEventsHelpTextStringProperty,
+        accessibleContextResponseChecked: a11y.responses.snapEnabledStringProperty,
+        accessibleContextResponseUnchecked: a11y.responses.snapDisabledStringProperty,
+      },
     );
 
     // Two short toggles side-by-side; longer snap toggle on its own row.

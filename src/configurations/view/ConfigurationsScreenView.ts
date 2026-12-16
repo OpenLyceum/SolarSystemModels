@@ -2,12 +2,13 @@ import { DerivedProperty, Multilink, type TReadOnlyProperty } from "scenerystack
 import { Vector2 } from "scenerystack/dot";
 import { Shape } from "scenerystack/kite";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
-import { ModelViewTransform2 } from "scenerystack/phetcommon";
+import { ModelViewTransform2, StringUtils } from "scenerystack/phetcommon";
 import { Circle, Node, Path, Rectangle, RichDragListener, Text } from "scenerystack/scenery";
 import { PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { RectangularPushButton } from "scenerystack/sun";
 import { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { CelestialBodyNode } from "../../common/CelestialBodyNode.js";
 import { CurvedText } from "../../common/CurvedText.js";
 import {
@@ -33,6 +34,7 @@ import { ConfigurationsScreenSummaryContent } from "./ConfigurationsScreenSummar
 import { ConfigurationsTimeline } from "./ConfigurationsTimeline.js";
 import { ConfigurationsTimeReadout } from "./ConfigurationsTimeReadout.js";
 import { ConfigurationsZodiacStrip } from "./ConfigurationsZodiacStrip.js";
+import { eventNameLabel } from "./eventNameLabel.js";
 
 const ORBIT_AREA_SIZE = CONFIGURATIONS_ORBIT_CENTER_X * 2 + 20;
 
@@ -142,6 +144,7 @@ export class ConfigurationsScreenView extends ScreenView {
       tagName: "div",
       focusable: true,
       accessibleName: a11y.controls.observerDragStringProperty,
+      accessibleHelpText: a11y.controls.observerDragHelpTextStringProperty,
     });
     this.addChild(observerNode);
 
@@ -153,6 +156,7 @@ export class ConfigurationsScreenView extends ScreenView {
       tagName: "div",
       focusable: true,
       accessibleName: a11y.controls.targetDragStringProperty,
+      accessibleHelpText: a11y.controls.targetDragHelpTextStringProperty,
     });
     this.addChild(targetNode);
 
@@ -308,7 +312,21 @@ export class ConfigurationsScreenView extends ScreenView {
     this.addChild(timeReadout);
 
     // ── Countdown cancel button (AS: clickToCancelMC) ───────────────────────
-    const a11yCancel = StringManager.getInstance().getConfigurationsA11yStrings();
+    const configUtterance = new Utterance();
+    const configListener = (config: typeof model.currentConfigurationProperty.value): void => {
+      const name = eventNameLabel(config);
+      if (name.length > 0) {
+        configUtterance.alert = StringUtils.fillIn(a11y.responses.configurationReachedPatternStringProperty.value, {
+          name,
+        });
+        this.addAccessibleContextResponse(configUtterance);
+      }
+    };
+    model.currentConfigurationProperty.lazyLink(configListener);
+    this.disposeEmitter.addListener(() => {
+      model.currentConfigurationProperty.unlink(configListener);
+    });
+
     const cancelButton = new RectangularPushButton({
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
       content: new Text(s.cancelCountdownStringProperty, {
@@ -317,7 +335,8 @@ export class ConfigurationsScreenView extends ScreenView {
       }),
       listener: () => model.cancelCountdown(),
       visibleProperty: new DerivedProperty([model.countdownRemainingProperty], (r) => r > 0),
-      accessibleName: a11yCancel.controls.cancelCountdownStringProperty,
+      accessibleName: a11y.controls.cancelCountdownStringProperty,
+      accessibleContextResponse: a11y.responses.countdownCanceledStringProperty,
     });
     cancelButton.centerX = CONFIGURATIONS_ORBIT_CENTER_X;
     cancelButton.centerY = CONFIGURATIONS_ORBIT_CENTER_Y;
@@ -336,6 +355,7 @@ export class ConfigurationsScreenView extends ScreenView {
       }),
       listener: () => model.zeroTimelineCounter(),
       accessibleName: s.zeroCounterStringProperty,
+      accessibleContextResponse: a11y.responses.counterZeroedStringProperty,
     });
     // Beneath the time readout it zeroes.
     zeroCounterButton.left = timeReadout.left;

@@ -103,14 +103,23 @@
       "paused": "paused",
       "controls": {
         "sunDrag": "Sun — drag to set angle",
+        "sunDragHelpText": "Drag or use Left and Right arrow keys to move the Sun around Earth.",
         "planetPreset": "Planet preset",
+        "planetPresetHelpText": "Choose a planet preset, then press OK to load its deferent and epicycle parameters.",
         "epicycleSize": "Epicycle size",
+        "epicycleSizeHelpText": "Adjust the epicycle radius relative to the deferent.",
         "eccentricity": "Eccentricity",
+        "eccentricityHelpText": "Offset the deferent center and equant point from Earth.",
         "motionRate": "Motion rate",
+        "motionRateHelpText": "Adjust the angular rate of the deferent or epicycle motion.",
         "apogeeAngle": "Apogee angle",
+        "apogeeAngleHelpText": "Rotate the direction of the deferent's apogee around Earth.",
         "planetType": "Planet type",
+        "planetTypeHelpText": "Switch between a superior planet and an inferior planet.",
         "memoryStore": "Store current parameters",
+        "memoryStoreHelpText": "Save the current parameters so you can compare and recall them later.",
         "memoryRecall": "Recall stored parameters",
+        "memoryRecallHelpText": "Restore the previously saved parameters.",
         "setPreset": "Apply selected planet preset",
         "animationRate": "Animation rate",
         "pathDuration": "Path duration",
@@ -121,6 +130,14 @@
         "equantVector": "Show equant vector",
         "earthSunLine": "Show Earth–Sun line",
         "epicyclePlanetLine": "Show epicycle–planet line"
+      },
+      "responses": {
+        "memoryStored": "Current parameters stored in memory.",
+        "memoryRecalled": "Stored parameters recalled.",
+        "presetAppliedPattern": "Applied {{preset}} preset.",
+        "timeReset": "Time reset to zero.",
+        "planetTypeSuperior": "Switched to superior planet geometry.",
+        "planetTypeInferior": "Switched to inferior planet geometry."
       }
     },
     "configurations": {
@@ -133,22 +150,39 @@
       "currentConfigurationTemplate": "Currently at {{name}}.",
       "controls": {
         "observerPlanet": "Observer's planet selector",
+        "observerPlanetHelpText": "Choose a preset planet for the observer's orbit.",
         "targetPlanet": "Target planet selector",
+        "targetPlanetHelpText": "Choose a preset planet for the target orbit.",
         "observerAxis": "Observer orbit radius",
+        "observerAxisHelpText": "Set the observer planet's semimajor axis in astronomical units.",
         "targetAxis": "Target orbit radius",
+        "targetAxisHelpText": "Set the target planet's semimajor axis in astronomical units.",
         "labelOrbits": "Label orbits",
         "showElongation": "Show elongation angle",
         "snapToEvents": "Snap to events",
+        "snapToEventsHelpText": "Snap dragged planets onto exact alignment events such as opposition or conjunction.",
         "animationRate": "Animation rate",
         "resetTime": "Reset time",
         "eventAction": "Event action",
+        "eventActionHelpText": "Choose whether animation keeps running, pauses briefly, or stops when an alignment event is reached.",
         "pauseTime": "Pause time",
+        "pauseTimeHelpText": "Set how many seconds to pause when an alignment event is reached.",
         "observerDrag": "Observer's planet — drag to set time",
+        "observerDragHelpText": "Drag or use Left and Right arrow keys to move the observer planet along its orbit.",
         "targetDrag": "Target planet — drag to set time",
+        "targetDragHelpText": "Drag or use Left and Right arrow keys to move the target planet along its orbit.",
         "timelineScroll": "Timeline — drag to scrub time",
         "timelineEvent": "Timeline event — activate to slew to this event",
         "cancelCountdown": "Cancel pause countdown",
         "zodiacBand": "Zodiac band — drag to pan"
+      },
+      "responses": {
+        "timeReset": "Simulation time reset to zero.",
+        "counterZeroed": "Elapsed time counter zeroed.",
+        "countdownCanceled": "Event pause countdown canceled.",
+        "configurationReachedPattern": "Reached {{name}}.",
+        "snapEnabled": "Snap to alignment events enabled.",
+        "snapDisabled": "Snap to alignment events disabled."
       }
     }
   },

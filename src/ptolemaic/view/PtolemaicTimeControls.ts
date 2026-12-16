@@ -61,6 +61,7 @@ export class PtolemaicTimeControls extends SolarSystemModelsPanel {
       }),
       listener: () => model.resetTime(),
       accessibleName: a11y.controls.resetTimeStringProperty,
+      accessibleContextResponse: a11y.responses.timeResetStringProperty,
       ...FLAT_RECTANGULAR_BUTTON_OPTIONS,
     });
 

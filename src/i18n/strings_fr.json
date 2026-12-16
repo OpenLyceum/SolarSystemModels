@@ -103,14 +103,23 @@
       "paused": "en pause",
       "controls": {
         "sunDrag": "Soleil — faire glisser pour régler l'angle",
+        "sunDragHelpText": "Faites glisser ou utilisez les flèches gauche et droite pour déplacer le Soleil autour de la Terre.",
         "planetPreset": "Préréglage de planète",
+        "planetPresetHelpText": "Choisissez un préréglage de planète, puis appuyez sur OK pour charger ses paramètres de déférent et d'épicycle.",
         "epicycleSize": "Taille de l'épicycle",
+        "epicycleSizeHelpText": "Réglez le rayon de l'épicycle par rapport au déférent.",
         "eccentricity": "Excentricité",
+        "eccentricityHelpText": "Décalez le centre du déférent et le point équant par rapport à la Terre.",
         "motionRate": "Vitesse angulaire",
+        "motionRateHelpText": "Réglez la vitesse angulaire du déférent ou de l'épicycle.",
         "apogeeAngle": "Angle d'apogée",
+        "apogeeAngleHelpText": "Faites pivoter la direction de l'apogée du déférent autour de la Terre.",
         "planetType": "Type de planète",
+        "planetTypeHelpText": "Basculez entre une planète supérieure et une planète inférieure.",
         "memoryStore": "Mémoriser les paramètres actuels",
+        "memoryStoreHelpText": "Enregistrez les paramètres actuels afin de pouvoir les comparer et les rappeler plus tard.",
         "memoryRecall": "Rappeler les paramètres mémorisés",
+        "memoryRecallHelpText": "Restaurez les paramètres enregistrés précédemment.",
         "setPreset": "Appliquer le préréglage de planète sélectionné",
         "animationRate": "Vitesse d'animation",
         "pathDuration": "Durée du tracé",
@@ -121,6 +130,14 @@
         "equantVector": "Afficher le vecteur équant",
         "earthSunLine": "Afficher la ligne Terre–Soleil",
         "epicyclePlanetLine": "Afficher la ligne épicycle–planète"
+      },
+      "responses": {
+        "memoryStored": "Paramètres actuels mémorisés.",
+        "memoryRecalled": "Paramètres mémorisés rappelés.",
+        "presetAppliedPattern": "Préréglage {{preset}} appliqué.",
+        "timeReset": "Temps réinitialisé à zéro.",
+        "planetTypeSuperior": "Géométrie de planète supérieure sélectionnée.",
+        "planetTypeInferior": "Géométrie de planète inférieure sélectionnée."
       }
     },
     "configurations": {
@@ -133,22 +150,39 @@
       "currentConfigurationTemplate": "Actuellement en {{name}}.",
       "controls": {
         "observerPlanet": "Sélecteur de planète de l'observateur",
+        "observerPlanetHelpText": "Choisissez une planète préréglée pour l'orbite de l'observateur.",
         "targetPlanet": "Sélecteur de planète cible",
+        "targetPlanetHelpText": "Choisissez une planète préréglée pour l'orbite cible.",
         "observerAxis": "Rayon d'orbite de l'observateur",
+        "observerAxisHelpText": "Réglez le demi-grand axe de la planète de l'observateur en unités astronomiques.",
         "targetAxis": "Rayon d'orbite de la cible",
+        "targetAxisHelpText": "Réglez le demi-grand axe de la planète cible en unités astronomiques.",
         "labelOrbits": "Étiqueter les orbites",
         "showElongation": "Afficher l'angle d'élongation",
         "snapToEvents": "Accrocher aux événements",
+        "snapToEventsHelpText": "Aimantez les planètes glissées sur les événements exacts tels que l'opposition ou la conjonction.",
         "animationRate": "Vitesse d'animation",
         "resetTime": "Réinitialiser le temps",
         "eventAction": "Action à l'événement",
+        "eventActionHelpText": "Choisissez si l'animation continue, marque une courte pause ou s'arrête à chaque événement d'alignement.",
         "pauseTime": "Durée de pause",
+        "pauseTimeHelpText": "Réglez le nombre de secondes de pause lorsqu'un événement d'alignement est atteint.",
         "observerDrag": "Planète de l'observateur — glisser pour régler le temps",
+        "observerDragHelpText": "Faites glisser ou utilisez les flèches gauche et droite pour déplacer la planète de l'observateur sur son orbite.",
         "targetDrag": "Planète cible — glisser pour régler le temps",
+        "targetDragHelpText": "Faites glisser ou utilisez les flèches gauche et droite pour déplacer la planète cible sur son orbite.",
         "timelineScroll": "Chronologie — glisser pour faire défiler le temps",
         "timelineEvent": "Événement de chronologie — activer pour aller à cet événement",
         "cancelCountdown": "Annuler le compte à rebours de pause",
         "zodiacBand": "Bande du zodiaque — glisser pour faire défiler"
+      },
+      "responses": {
+        "timeReset": "Temps de simulation réinitialisé à zéro.",
+        "counterZeroed": "Compteur de temps écoulé remis à zéro.",
+        "countdownCanceled": "Compte à rebours de pause annulé.",
+        "configurationReachedPattern": "Configuration atteinte : {{name}}.",
+        "snapEnabled": "Aimantation sur les événements activée.",
+        "snapDisabled": "Aimantation sur les événements désactivée."
       }
     }
   },

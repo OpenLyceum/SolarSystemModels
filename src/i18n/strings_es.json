@@ -103,14 +103,23 @@
       "paused": "en pausa",
       "controls": {
         "sunDrag": "Sol — arrastrar para establecer el ángulo",
+        "sunDragHelpText": "Arrastra o usa las flechas izquierda y derecha para mover el Sol alrededor de la Tierra.",
         "planetPreset": "Preset de planeta",
+        "planetPresetHelpText": "Elige un preajuste de planeta y luego pulsa OK para cargar sus parámetros de deferente y epiciclo.",
         "epicycleSize": "Tamaño del epiciclo",
+        "epicycleSizeHelpText": "Ajusta el radio del epiciclo en relación con el deferente.",
         "eccentricity": "Excentricidad",
+        "eccentricityHelpText": "Desplaza el centro del deferente y el punto ecuante respecto a la Tierra.",
         "motionRate": "Velocidad angular",
+        "motionRateHelpText": "Ajusta la velocidad angular del deferente o del epiciclo.",
         "apogeeAngle": "Ángulo de apogeo",
+        "apogeeAngleHelpText": "Rota la dirección del apogeo del deferente alrededor de la Tierra.",
         "planetType": "Tipo de planeta",
+        "planetTypeHelpText": "Alterna entre un planeta superior y un planeta inferior.",
         "memoryStore": "Guardar parámetros actuales",
+        "memoryStoreHelpText": "Guarda los parámetros actuales para compararlos y recuperarlos después.",
         "memoryRecall": "Recuperar parámetros guardados",
+        "memoryRecallHelpText": "Restaura los parámetros guardados anteriormente.",
         "setPreset": "Aplicar el preajuste de planeta seleccionado",
         "animationRate": "Velocidad de animación",
         "pathDuration": "Duración del trayecto",
@@ -121,6 +130,14 @@
         "equantVector": "Mostrar vector ecuante",
         "earthSunLine": "Mostrar línea Tierra–Sol",
         "epicyclePlanetLine": "Mostrar línea epiciclo–planeta"
+      },
+      "responses": {
+        "memoryStored": "Parámetros actuales guardados en memoria.",
+        "memoryRecalled": "Parámetros guardados recuperados.",
+        "presetAppliedPattern": "Preajuste {{preset}} aplicado.",
+        "timeReset": "Tiempo reiniciado a cero.",
+        "planetTypeSuperior": "Geometría de planeta superior activada.",
+        "planetTypeInferior": "Geometría de planeta inferior activada."
       }
     },
     "configurations": {
@@ -133,22 +150,39 @@
       "currentConfigurationTemplate": "Actualmente en {{name}}.",
       "controls": {
         "observerPlanet": "Selector del planeta del observador",
+        "observerPlanetHelpText": "Elige un planeta preajustado para la órbita del observador.",
         "targetPlanet": "Selector del planeta objetivo",
+        "targetPlanetHelpText": "Elige un planeta preajustado para la órbita objetivo.",
         "observerAxis": "Radio de órbita del observador",
+        "observerAxisHelpText": "Fija el semieje mayor del planeta del observador en unidades astronómicas.",
         "targetAxis": "Radio de órbita del objetivo",
+        "targetAxisHelpText": "Fija el semieje mayor del planeta objetivo en unidades astronómicas.",
         "labelOrbits": "Etiquetar órbitas",
         "showElongation": "Mostrar ángulo de elongación",
         "snapToEvents": "Ajustar a eventos",
+        "snapToEventsHelpText": "Ajusta los planetas arrastrados a eventos exactos como oposición o conjunción.",
         "animationRate": "Velocidad de animación",
         "resetTime": "Restablecer tiempo",
         "eventAction": "Acción al evento",
+        "eventActionHelpText": "Elige si la animación sigue avanzando, hace una pausa breve o se detiene al alcanzar un evento de alineación.",
         "pauseTime": "Tiempo de pausa",
+        "pauseTimeHelpText": "Fija cuántos segundos se pausa la animación al alcanzar un evento de alineación.",
         "observerDrag": "Planeta del observador — arrastrar para fijar el tiempo",
+        "observerDragHelpText": "Arrastra o usa las flechas izquierda y derecha para mover el planeta del observador en su órbita.",
         "targetDrag": "Planeta objetivo — arrastrar para fijar el tiempo",
+        "targetDragHelpText": "Arrastra o usa las flechas izquierda y derecha para mover el planeta objetivo en su órbita.",
         "timelineScroll": "Línea de tiempo — arrastrar para desplazar el tiempo",
         "timelineEvent": "Evento de la línea de tiempo — activar para ir a este evento",
         "cancelCountdown": "Cancelar la cuenta regresiva de pausa",
         "zodiacBand": "Banda del zodíaco — arrastrar para desplazar"
+      },
+      "responses": {
+        "timeReset": "Tiempo de simulación reiniciado a cero.",
+        "counterZeroed": "Contador de tiempo transcurrido puesto a cero.",
+        "countdownCanceled": "Cuenta regresiva de pausa cancelada.",
+        "configurationReachedPattern": "Configuración alcanzada: {{name}}.",
+        "snapEnabled": "Ajuste a eventos de alineación activado.",
+        "snapDisabled": "Ajuste a eventos de alineación desactivado."
       }
     }
   },

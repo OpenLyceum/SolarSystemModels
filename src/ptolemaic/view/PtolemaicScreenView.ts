@@ -7,6 +7,7 @@ import { Circle, Node, Path, Rectangle, RichDragListener, Text } from "sceneryst
 import { ArrowNode, PhetFont, ResetAllButton } from "scenerystack/scenery-phet";
 import { ScreenView, type ScreenViewOptions } from "scenerystack/sim";
 import { Tandem } from "scenerystack/tandem";
+import { Utterance } from "scenerystack/utterance-queue";
 import { CelestialBodyNode } from "../../common/CelestialBodyNode.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/SolarSystemModelsButtonOptions.js";
 import { ZodiacConstellationNode } from "../../common/ZodiacConstellationNode.js";
@@ -23,6 +24,7 @@ import {
   ZODIAC_LABEL_RADIUS,
 } from "../../SolarSystemModelsConstants.js";
 import type { PtolemaicModel } from "../model/PtolemaicModel.js";
+import { PlanetType } from "../model/PtolemaicPlanet.js";
 import { PtolemaicControlPanel } from "./PtolemaicControlPanel.js";
 import { PtolemaicDisplayPanel } from "./PtolemaicDisplayPanel.js";
 import { PtolemaicKeyPanel } from "./PtolemaicKeyPanel.js";
@@ -264,13 +266,28 @@ export class PtolemaicScreenView extends ScreenView {
     this.addChild(earthNode);
 
     // ── Sun node (draggable) ───────────────────────────────────────────────
+    const ptolemaicA11y = StringManager.getInstance().getPtolemaicA11yStrings();
+    const planetTypeUtterance = new Utterance();
+    const planetTypeListener = (planetType: PlanetType): void => {
+      planetTypeUtterance.alert =
+        planetType === PlanetType.SUPERIOR
+          ? ptolemaicA11y.responses.planetTypeSuperiorStringProperty
+          : ptolemaicA11y.responses.planetTypeInferiorStringProperty;
+      this.addAccessibleContextResponse(planetTypeUtterance);
+    };
+    model.planetTypeProperty.lazyLink(planetTypeListener);
+    this.disposeEmitter.addListener(() => {
+      model.planetTypeProperty.unlink(planetTypeListener);
+    });
+
     const sunNode = new CelestialBodyNode(model.sunPositionProperty, this.mvtProperty, {
       radius: 11,
       fill: SolarSystemModelsColors.sunColorProperty,
       cursor: "pointer",
       tagName: "div",
       focusable: true,
-      accessibleName: StringManager.getInstance().getPtolemaicA11yStrings().controls.sunDragStringProperty,
+      accessibleName: ptolemaicA11y.controls.sunDragStringProperty,
+      accessibleHelpText: ptolemaicA11y.controls.sunDragHelpTextStringProperty,
     });
     this.addChild(sunNode);
 
