@@ -5,10 +5,7 @@
 export type OuterObserverEventNameKey = "opposition" | "quadratureEastern" | "conjunction" | "quadratureWestern";
 
 export type InnerObserverEventNameKey =
-  | "inferiorConjunction"
-  | "greatestElongationWestern"
-  | "superiorConjunction"
-  | "greatestElongationEastern";
+  "inferiorConjunction" | "greatestElongationWestern" | "superiorConjunction" | "greatestElongationEastern";
 
 export type EventNameKey = OuterObserverEventNameKey | InnerObserverEventNameKey;
 
