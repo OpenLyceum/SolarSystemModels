@@ -1,6 +1,8 @@
+import { Tandem } from "scenerystack/tandem";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ConfigurationsModel } from "../src/configurations/model/ConfigurationsModel.js";
 import { EventAction } from "../src/configurations/model/EventAction.js";
+import { ConfigurationsScreenView } from "../src/configurations/view/ConfigurationsScreenView.js";
 
 describe("ConfigurationsModel", () => {
   let model: ConfigurationsModel;
@@ -262,4 +264,18 @@ it("animationRateProperty defaults to 1 and resets", () => {
   model.animationRateProperty.value = 2.5;
   model.reset();
   expect(model.animationRateProperty.value).toBe(1);
+});
+
+it("stepping both model and view advances elapsed time once per frame", () => {
+  const model = new ConfigurationsModel();
+  const view = new ConfigurationsScreenView(model, { tandem: Tandem.OPT_OUT });
+  model.timer.isPlayingProperty.value = true;
+
+  const dt = 0.25;
+  model.step(dt);
+  view.step(dt);
+
+  const innerPeriod = Math.min(model.period1Property.value, model.period2Property.value);
+  const expectedYears = (dt * model.animationRateProperty.value * innerPeriod) / (2 * Math.PI);
+  expect(model.timeProperty.value).toBeCloseTo(expectedYears, 8);
 });

@@ -1,6 +1,8 @@
+import { Tandem } from "scenerystack/tandem";
 import { describe, expect, it } from "vitest";
 import { PtolemaicModel } from "../src/ptolemaic/model/PtolemaicModel.js";
 import { PLANET_PRESETS, PlanetType } from "../src/ptolemaic/model/PtolemaicPlanet.js";
+import { PtolemaicScreenView } from "../src/ptolemaic/view/PtolemaicScreenView.js";
 import { DAYS_PER_YEAR, PTOLEMAIC_DEFERENT_RADIUS } from "../src/SolarSystemModelsConstants.js";
 
 const TWO_PI: number = 2 * Math.PI;
@@ -169,5 +171,17 @@ describe("PtolemaicModel", () => {
     model.setSunAngle(-0.5);
     expect(model.sunAngleProperty.value).toBeCloseTo(2 * Math.PI - 0.5, 8);
     expect(model.trailClearProperty.value).toBe(before + 1);
+  });
+
+  it("stepping both model and view advances elapsed time once per frame", () => {
+    const model = new PtolemaicModel();
+    const view = new PtolemaicScreenView(model, { tandem: Tandem.OPT_OUT });
+    model.timer.isPlayingProperty.value = true;
+
+    const dt = 0.25;
+    model.step(dt);
+    view.step(dt);
+
+    expect(model.ptolemaicTimeProperty.value).toBeCloseTo(dt * model.animationRateProperty.value, 8);
   });
 });

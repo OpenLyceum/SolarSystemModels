@@ -52,7 +52,6 @@ function buildMvt(a1: number, a2: number): ModelViewTransform2 {
 export type ConfigurationsScreenViewOptions = ScreenViewOptions;
 
 export class ConfigurationsScreenView extends ScreenView {
-  private readonly model: ConfigurationsModel;
   // Rebuilt whenever the orbital radii change, so its scale always fits both orbits.
   private readonly mvtProperty: TReadOnlyProperty<ModelViewTransform2>;
 
@@ -65,7 +64,6 @@ export class ConfigurationsScreenView extends ScreenView {
     );
     super(options);
 
-    this.model = model;
     this.mvtProperty = new DerivedProperty(
       [model.semimajorAxis1Property, model.semimajorAxis2Property] as const,
       (a1, a2) => buildMvt(a1, a2),
@@ -398,9 +396,5 @@ export class ConfigurationsScreenView extends ScreenView {
 
   public reset(): void {
     // model.reset() handles all state
-  }
-
-  public override step(dt: number): void {
-    this.model.step(dt);
   }
 }

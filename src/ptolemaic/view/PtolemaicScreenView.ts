@@ -44,7 +44,6 @@ const KEY_PANEL_GAP = 8;
 
 export class PtolemaicScreenView extends ScreenView {
   private readonly pathTrail: PtolemaicPathTrail;
-  private readonly model: PtolemaicModel;
   private readonly mvtProperty: TReadOnlyProperty<ModelViewTransform2>;
 
   public constructor(model: PtolemaicModel, providedOptions?: PtolemaicScreenViewOptions) {
@@ -55,8 +54,6 @@ export class PtolemaicScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
-
-    this.model = model;
 
     // ── Model–view transform (constant for Ptolemaic) ──────────────────────
     const mvt = ModelViewTransform2.createSinglePointScaleInvertedYMapping(
@@ -394,9 +391,5 @@ export class PtolemaicScreenView extends ScreenView {
 
   public reset(): void {
     // Trail + ghosting rebuild automatically via the Multilink on model state.
-  }
-
-  public override step(dt: number): void {
-    this.model.step(dt);
   }
 }
