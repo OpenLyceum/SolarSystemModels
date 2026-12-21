@@ -54,6 +54,15 @@ Up/down scrubs the timeline. Shift reduces the movement. Keep the accessible
 name and focus on the timeline background rectangle that owns its keyboard
 drag. The zodiac band has its own focus stop.
 
+## Query parameters and preferences
+
+Declared in `src/preferences/solarSystemModelsQueryParameters.ts`:
+
+| Parameter | Type | Default | Effect |
+|---|---|---|---|
+| `ptolemaicPlanet` | string (`venus`, `mars`, `jupiter`, `saturn`) | `mars` | Startup preset on the Ptolemaic screen; `PtolemaicScreen` passes it to `PtolemaicModel`, so Reset All returns to it. Startup-only: the preset combo box already changes it live. The valid-value list mirrors `PRESET_KEYS` because preferences code may not import screen code. |
+| `showConstellations` | boolean | `true` | Seeds `SolarSystemModelsPreferencesModel.showConstellationsProperty` (Preferences → Simulation). Both screen views link it to their `ZodiacConstellationNode` visibility. Live. |
+
 ## Testing
 
 `tests/PtolemaicModel.test.ts` covers Mars retrograde motion, swapped drives,
@@ -61,3 +70,5 @@ memory, Sun drag invalidation and single-step frame timing across model and view
 `tests/ConfigurationsModel.test.ts` covers epoch preservation, equal-axis
 rejection, elongation signs, both event orders, slew locking, timeline snapping,
 a stop exactly on a frame boundary and single-step frame timing across model and view.
+`tests/preferences.test.ts` covers query-parameter defaults, the startup Ptolemaic
+preset surviving Reset All and the constellation figures following the preference.

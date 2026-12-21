@@ -87,30 +87,36 @@ export class PtolemaicModel implements TModel {
 
   private memory: MemorySnapshot | null = null;
   private applyingPreset = false;
+  private readonly initialPreset: PlanetPresetKey;
 
-  public constructor() {
+  /**
+   * @param initialPreset - planet preset shown at startup and restored by Reset All
+   *   (the `ptolemaicPlanet` query parameter in the running sim)
+   */
+  public constructor(initialPreset: PlanetPresetKey = "mars") {
     this.timer = new TimeModel();
+    this.initialPreset = initialPreset;
+    const preset = PLANET_PRESETS[initialPreset];
 
     this.animationRateProperty = new NumberProperty(PTOLEMAIC_DEFAULT_ANIMATION_RATE, {
       range: new Range(PTOLEMAIC_ANIMATION_RATE_RANGE.min, PTOLEMAIC_ANIMATION_RATE_RANGE.max),
     });
 
-    this.epicycleSizeProperty = new NumberProperty(PLANET_PRESETS.mars.epicycleSize, {
+    this.epicycleSizeProperty = new NumberProperty(preset.epicycleSize, {
       range: new Range(EPICYCLE_SIZE_RANGE.min, EPICYCLE_SIZE_RANGE.max),
     });
-    this.eccentricityProperty = new NumberProperty(PLANET_PRESETS.mars.eccentricity, {
+    this.eccentricityProperty = new NumberProperty(preset.eccentricity, {
       range: new Range(ECCENTRICITY_RANGE.min, ECCENTRICITY_RANGE.max),
     });
-    this.motionRateProperty = new NumberProperty(PLANET_PRESETS.mars.motionRate, {
+    this.motionRateProperty = new NumberProperty(preset.motionRate, {
       range: new Range(MOTION_RATE_RANGE.min, MOTION_RATE_RANGE.max),
     });
-    this.apogeeAngleProperty = new NumberProperty(PLANET_PRESETS.mars.apogeeAngle, {
+    this.apogeeAngleProperty = new NumberProperty(preset.apogeeAngle, {
       range: new Range(APOGEE_ANGLE_RANGE.min, APOGEE_ANGLE_RANGE.max),
     });
-    this.planetTypeProperty = new EnumerationProperty(PLANET_PRESETS.mars.planetType);
+    this.planetTypeProperty = new EnumerationProperty(preset.planetType);
 
-    // Index into PRESET_KEYS (1 = mars)
-    this.presetKeyProperty = new NumberProperty(1, {
+    this.presetKeyProperty = new NumberProperty(PRESET_KEYS.indexOf(initialPreset), {
       range: new Range(0, PRESET_KEYS.length - 1),
       numberType: "Integer",
     });
@@ -367,9 +373,8 @@ export class PtolemaicModel implements TModel {
     this.pathDurationProperty.reset();
     this.memory = null;
     this.hasMemoryProperty.reset();
-    // restore Mars defaults (index 1)
     this.applyingPreset = true;
-    this.applyPresetData(PLANET_PRESETS.mars);
+    this.applyPresetData(PLANET_PRESETS[this.initialPreset]);
     this.presetIsDirtyProperty.value = false;
     this.applyingPreset = false;
     this.clearTrail();

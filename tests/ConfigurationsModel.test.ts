@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ConfigurationsModel } from "../src/configurations/model/ConfigurationsModel.js";
 import { EventAction } from "../src/configurations/model/EventAction.js";
 import { ConfigurationsScreenView } from "../src/configurations/view/ConfigurationsScreenView.js";
+import { SolarSystemModelsPreferencesModel } from "../src/preferences/SolarSystemModelsPreferencesModel.js";
 
 describe("ConfigurationsModel", () => {
   let model: ConfigurationsModel;
@@ -268,7 +269,7 @@ it("animationRateProperty defaults to 1 and resets", () => {
 
 it("stepping both model and view advances elapsed time once per frame", () => {
   const model = new ConfigurationsModel();
-  const view = new ConfigurationsScreenView(model, { tandem: Tandem.OPT_OUT });
+  const view = new ConfigurationsScreenView(model, new SolarSystemModelsPreferencesModel(), { tandem: Tandem.OPT_OUT });
   model.timer.isPlayingProperty.value = true;
 
   const dt = 0.25;

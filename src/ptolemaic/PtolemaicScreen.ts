@@ -13,8 +13,11 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createPtolemaicIcon } from "../common/SolarSystemModelsScreenIcons.js";
+import type { SolarSystemModelsPreferencesModel } from "../preferences/SolarSystemModelsPreferencesModel.js";
+import solarSystemModelsQueryParameters from "../preferences/solarSystemModelsQueryParameters.js";
 import SolarSystemModelsColors from "../SolarSystemModelsColors.js";
 import { PtolemaicModel } from "./model/PtolemaicModel.js";
+import { PRESET_KEYS } from "./model/PtolemaicPlanet.js";
 import { PtolemaicKeyboardHelpContent } from "./view/PtolemaicKeyboardHelpContent.js";
 import { PtolemaicScreenView } from "./view/PtolemaicScreenView.js";
 
@@ -22,13 +25,13 @@ import { PtolemaicScreenView } from "./view/PtolemaicScreenView.js";
 type PtolemaicScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class PtolemaicScreen extends Screen<PtolemaicModel, PtolemaicScreenView> {
-  public constructor(options: PtolemaicScreenOptions) {
+  public constructor(preferences: SolarSystemModelsPreferencesModel, options: PtolemaicScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
-      () => new PtolemaicModel(),
+      () => new PtolemaicModel(PRESET_KEYS.find((key) => key === solarSystemModelsQueryParameters.ptolemaicPlanet)),
       // View factory — receives the model instance
       (model) =>
-        new PtolemaicScreenView(model, {
+        new PtolemaicScreenView(model, preferences, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<PtolemaicScreenOptions, EmptySelfOptions, ScreenOptions>()(

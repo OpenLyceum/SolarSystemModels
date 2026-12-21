@@ -1,5 +1,6 @@
 import { Tandem } from "scenerystack/tandem";
 import { describe, expect, it } from "vitest";
+import { SolarSystemModelsPreferencesModel } from "../src/preferences/SolarSystemModelsPreferencesModel.js";
 import { PtolemaicModel } from "../src/ptolemaic/model/PtolemaicModel.js";
 import { PLANET_PRESETS, PlanetType } from "../src/ptolemaic/model/PtolemaicPlanet.js";
 import { PtolemaicScreenView } from "../src/ptolemaic/view/PtolemaicScreenView.js";
@@ -175,7 +176,7 @@ describe("PtolemaicModel", () => {
 
   it("stepping both model and view advances elapsed time once per frame", () => {
     const model = new PtolemaicModel();
-    const view = new PtolemaicScreenView(model, { tandem: Tandem.OPT_OUT });
+    const view = new PtolemaicScreenView(model, new SolarSystemModelsPreferencesModel(), { tandem: Tandem.OPT_OUT });
     model.timer.isPlayingProperty.value = true;
 
     const dt = 0.25;

@@ -8,6 +8,7 @@ A two-screen [SceneryStack](https://scenerystack.org/) port of the NAAP **Solar 
 ## Features
 
 - Two screens with complete models and wired views (not scaffolding)
+- Shareable links: `?ptolemaicPlanet=venus` opens the Ptolemaic screen on a chosen planet; `?showConstellations=false` (also in Preferences → Simulation) hides the zodiac figures
 - English, French, and Spanish localization via `StringManager`
 - Default and projector color profiles
 - Progressive Web App (installable, offline-capable)

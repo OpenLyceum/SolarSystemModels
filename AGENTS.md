@@ -22,7 +22,7 @@ Shared code uses the `SolarSystemModels` prefix; per-screen code uses `Ptolemaic
 | Animation | `src/common/TimeModel.ts` (play/pause only; each screen model owns its `animationRateProperty`) |
 | Colors / constants | `src/SolarSystemModelsColors.ts`, `src/SolarSystemModelsConstants.ts` |
 | Strings | `src/i18n/StringManager.ts` |
-| Preferences | `src/preferences/` (empty scaffold + query params) |
+| Preferences | `src/preferences/` — `?ptolemaicPlanet=` (startup Ptolemaic preset, read by `PtolemaicScreen`) and `?showConstellations=` (live `showConstellationsProperty`, drives `ZodiacConstellationNode` visibility on both screens) |
 | Entry | `src/main.ts` |
 
 ## Model
@@ -63,6 +63,7 @@ Keyboard drags (all single-axis `RichDragListener`s, Shift = smaller step): Ptol
 | `ConfigurationsModel.test.ts` | Kepler, elongation, synodic, event times/names, slew, timeline |
 | `TimeModel.test.ts` | Play/pause, animation rate default |
 | `memory-leak.test.ts` | Dispose regression |
+| `preferences.test.ts` | Query-parameter defaults, startup preset, constellation toggle |
 
   Duration is 30s by default; override with `npm run test:fuzz -- 90` or `FUZZ_DURATION=90`.
 

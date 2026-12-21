@@ -12,6 +12,7 @@ import { CelestialBodyNode } from "../../common/CelestialBodyNode.js";
 import { FLAT_RESET_ALL_BUTTON_OPTIONS } from "../../common/SolarSystemModelsButtonOptions.js";
 import { ZodiacConstellationNode } from "../../common/ZodiacConstellationNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { SolarSystemModelsPreferencesModel } from "../../preferences/SolarSystemModelsPreferencesModel.js";
 import SolarSystemModelsColors from "../../SolarSystemModelsColors.js";
 import {
   ORBIT_VIEW_CENTER_X,
@@ -46,7 +47,11 @@ export class PtolemaicScreenView extends ScreenView {
   private readonly pathTrail: PtolemaicPathTrail;
   private readonly mvtProperty: TReadOnlyProperty<ModelViewTransform2>;
 
-  public constructor(model: PtolemaicModel, providedOptions?: PtolemaicScreenViewOptions) {
+  public constructor(
+    model: PtolemaicModel,
+    preferences: SolarSystemModelsPreferencesModel,
+    providedOptions?: PtolemaicScreenViewOptions,
+  ) {
     const options = optionize<PtolemaicScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
         screenSummaryContent: new PtolemaicScreenSummaryContent(model),
@@ -79,6 +84,9 @@ export class PtolemaicScreenView extends ScreenView {
     // ── Zodiac constellation star field ──────────────────────────────────
     const constellationNode = new ZodiacConstellationNode(ORBIT_VIEW_CENTER_X, ORBIT_VIEW_CENTER_Y);
     this.addChild(constellationNode);
+    preferences.showConstellationsProperty.link((show) => {
+      constellationNode.visible = show;
+    });
 
     // ── Zodiac sign border tick marks at sign boundaries ─────────────────
     const tickInnerR = 250;

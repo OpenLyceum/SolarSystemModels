@@ -223,6 +223,7 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "showConstellations": "Mostrar las figuras de las constelaciones del zodíaco"
   }
 }

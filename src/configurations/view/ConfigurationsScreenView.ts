@@ -18,6 +18,7 @@ import {
 } from "../../common/SolarSystemModelsButtonOptions.js";
 import { ZodiacConstellationNode } from "../../common/ZodiacConstellationNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { SolarSystemModelsPreferencesModel } from "../../preferences/SolarSystemModelsPreferencesModel.js";
 import SolarSystemModelsColors from "../../SolarSystemModelsColors.js";
 import {
   CONFIGURATIONS_ORBIT_CENTER_X,
@@ -55,7 +56,11 @@ export class ConfigurationsScreenView extends ScreenView {
   // Rebuilt whenever the orbital radii change, so its scale always fits both orbits.
   private readonly mvtProperty: TReadOnlyProperty<ModelViewTransform2>;
 
-  public constructor(model: ConfigurationsModel, providedOptions?: ConfigurationsScreenViewOptions) {
+  public constructor(
+    model: ConfigurationsModel,
+    preferences: SolarSystemModelsPreferencesModel,
+    providedOptions?: ConfigurationsScreenViewOptions,
+  ) {
     const options = optionize<ConfigurationsScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
         screenSummaryContent: new ConfigurationsScreenSummaryContent(model),
@@ -87,6 +92,9 @@ export class ConfigurationsScreenView extends ScreenView {
     // ── Zodiac constellation star field ─────────────────────────────────────
     const constellationNode = new ZodiacConstellationNode(CONFIGURATIONS_ORBIT_CENTER_X, CONFIGURATIONS_ORBIT_CENTER_Y);
     this.addChild(constellationNode);
+    preferences.showConstellationsProperty.link((show) => {
+      constellationNode.visible = show;
+    });
 
     // ── Orbit circles (solid, matching AS) ──────────────────────────────────
     const orbit1Circle = new Path(null, {

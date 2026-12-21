@@ -24,17 +24,17 @@ function buildSim() {
   const stringManager = StringManager.getInstance();
   const screenNames = stringManager.getScreenNames();
 
-  // Simulation-specific preferences (empty until query-parameter-backed prefs are added).
+  // Simulation-specific preferences; initial values come from solarSystemModelsQueryParameters.
   const simPreferences = new SolarSystemModelsPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
-    new PtolemaicScreen({
+    new PtolemaicScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: screenNames.ptolemaicStringProperty,
       tandem: Tandem.ROOT.createTandem("ptolemaicScreen"),
       backgroundColorProperty: SolarSystemModelsColors.backgroundColorProperty,
     }),
-    new ConfigurationsScreen({
+    new ConfigurationsScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: screenNames.configurationsStringProperty,
       tandem: Tandem.ROOT.createTandem("configurationsScreen"),

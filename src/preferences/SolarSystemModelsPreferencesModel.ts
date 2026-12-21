@@ -2,24 +2,32 @@
  * SolarSystemModelsPreferencesModel.ts
  *
  * Model for the simulation-specific preferences shown in Preferences →
- * Simulation. Currently empty — add Properties here when the sim gains real
- * preferences (initialize each from a QueryStringMachine parameter when needed).
- * The constructor keeps an optional tandem so main.ts can pass one without
- * changing call sites when preferences are added later.
+ * Simulation. Each preference Property takes its initial value from the
+ * corresponding query parameter in solarSystemModelsQueryParameters.
+ *
+ * The sim's one preference is whether the zodiac constellation figures are
+ * drawn around the orbit views. The `ptolemaicPlanet` query parameter is
+ * startup-only and is read by PtolemaicScreen instead.
  */
 
+import { BooleanProperty } from "scenerystack/axon";
 import type { Tandem } from "scenerystack/tandem";
 import SolarSystemModelsNamespace from "../SolarSystemModelsNamespace.js";
-import "./solarSystemModelsQueryParameters.js";
+import solarSystemModelsQueryParameters from "./solarSystemModelsQueryParameters.js";
 
 export class SolarSystemModelsPreferencesModel {
-  // biome-ignore lint/complexity/noUselessConstructor: tandem reserved for future preference Properties
-  public constructor(_tandem?: Tandem) {
-    // No sim-specific preferences yet.
+  /** Whether both screens draw the zodiac constellation figures. */
+  public readonly showConstellationsProperty: BooleanProperty;
+
+  public constructor(tandem?: Tandem) {
+    this.showConstellationsProperty = new BooleanProperty(
+      solarSystemModelsQueryParameters.showConstellations,
+      tandem ? { tandem: tandem.createTandem("showConstellationsProperty") } : undefined,
+    );
   }
 
   public reset(): void {
-    // No-op until preferences are added.
+    this.showConstellationsProperty.reset();
   }
 }
 
