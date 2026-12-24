@@ -134,7 +134,13 @@
         "controlArea": "The control area has controls for the planet and the sizes and rates of its deferent and epicycle, plus a Reset All button that returns the screen to its starting state.",
         "interactionHint": "Adjust the deferent and epicycle to see how the planet appears to move as seen from Earth."
       },
-      "currentDetailsTemplate": "Planet preset: {{preset}}. The animation is {{playState}}, running at {{rate}} days per second.",
+      "currentDetailsTemplate": "{{presetStatus}} {{planetType}}, epicycle size {{epicycleSize}}, eccentricity {{eccentricity}}, motion rate {{motionRate}} degrees per day, apogee angle {{apogeeAngle}} degrees. As seen from Earth, the planet is in {{sign}}, {{direction}}. The animation is {{playState}}, running at {{rate}} days per second.",
+      "presetMatchesPattern": "Planet preset: {{preset}}.",
+      "presetDiffersPattern": "Selected preset: {{preset}}, but the current values differ from it.",
+      "superiorPlanet": "Superior planet",
+      "inferiorPlanet": "Inferior planet",
+      "movingForward": "moving forward (eastward)",
+      "movingBackward": "moving backward (westward, retrograde)",
       "playing": "playing",
       "paused": "paused",
       "controls": {
@@ -178,11 +184,15 @@
     },
     "configurations": {
       "screenSummary": {
-        "playArea": "The play area shows the Sun-centered solar system with the Earth and another planet, and the configuration, such as opposition or conjunction, that they form.",
+        "playArea": "The play area shows the Sun-centered solar system with an observer's planet and a target planet on circular orbits, and the configuration, such as opposition or conjunction, that they form.",
         "controlArea": "The control area has controls for choosing a planet and its orbit and for animating the orbits, plus a Reset All button that returns the screen to its starting state.",
         "interactionHint": "Choose a planet and animate the orbits to see the planetary configurations form."
       },
-      "currentDetailsTemplate": "Observer's planet: {{observer}}. Target planet: {{target}}. Current time: {{time}} years. {{configuration}}",
+      "currentDetailsTemplate": "Observer's planet: {{observer}}. Target planet: {{target}}. Elongation of the target: {{elongation}}. Current time: {{time}} years. {{configuration}}",
+      "orbitRadiusPattern": "{{radius}} AU orbit",
+      "elongationPattern": "{{degrees}} degrees",
+      "elongationEastPattern": "{{degrees}} degrees east of the Sun",
+      "elongationWestPattern": "{{degrees}} degrees west of the Sun",
       "currentConfigurationTemplate": "Currently at {{name}}.",
       "controls": {
         "observerPlanet": "Observer's planet selector",
@@ -208,7 +218,7 @@
         "targetDrag": "Target planet — drag to set time",
         "targetDragHelpText": "Drag or use Left and Right arrow keys to move the target planet along its orbit.",
         "timelineScroll": "Timeline — drag to scrub time",
-        "timelineEvent": "Timeline event — activate to slew to this event",
+        "timelineEventPattern": "Go to {{event}}, {{time}} years",
         "cancelCountdown": "Cancel pause countdown",
         "zodiacBand": "Zodiac band — drag to pan"
       },

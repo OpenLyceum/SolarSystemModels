@@ -20,6 +20,9 @@ import { PLANET_PRESETS, PlanetType, PRESET_KEYS } from "./PtolemaicPlanet.js";
 
 const TWO_PI = 2 * Math.PI;
 
+/** Half-width (days) of the interval used to find the direction of apparent motion. */
+const RETROGRADE_HALF_STEP = 0.01;
+
 function mod2pi(x: number): number {
   return ((x % TWO_PI) + TWO_PI) % TWO_PI;
 }
@@ -72,6 +75,8 @@ export class PtolemaicModel implements TModel {
   public readonly planetPositionProperty: TReadOnlyProperty<Vector2>;
   public readonly sunPositionProperty: TReadOnlyProperty<Vector2>;
   public readonly eclipticLongitudeProperty: TReadOnlyProperty<number>;
+  /** True while the planet's apparent motion is backward (ecliptic longitude decreasing). */
+  public readonly isRetrogradeProperty: TReadOnlyProperty<boolean>;
 
   /**
    * Monotonically increasing counter bumped whenever the orbit trail should be
@@ -84,6 +89,9 @@ export class PtolemaicModel implements TModel {
 
   /** True when current parameters diverge from the selected preset (drives OK button enabled state). */
   public readonly presetIsDirtyProperty: BooleanProperty;
+
+  /** True while the parameters in use equal those of the preset selected in the list. */
+  public readonly matchesPresetProperty: TReadOnlyProperty<boolean>;
 
   private memory: MemorySnapshot | null = null;
   private applyingPreset = false;
@@ -164,11 +172,7 @@ export class PtolemaicModel implements TModel {
       return PtolemaicModel.computeEpicycleCenter(ecc, apogDeg, type, sun, anomaly);
     });
 
-    this.planetPositionProperty = new DerivedProperty(geomDeps, (re, ecc, apogDeg, type, sun, anomaly) => {
-      const epicCenter = PtolemaicModel.computeEpicycleCenter(ecc, apogDeg, type, sun, anomaly);
-      const epiDrive = type === PlanetType.SUPERIOR ? sun : anomaly;
-      return epicCenter.plusXY(re * Math.cos(epiDrive), re * Math.sin(epiDrive));
-    });
+    this.planetPositionProperty = new DerivedProperty(geomDeps, PtolemaicModel.computePlanetPosition);
 
     this.sunPositionProperty = new DerivedProperty(
       [this.sunAngleProperty],
@@ -177,6 +181,55 @@ export class PtolemaicModel implements TModel {
 
     this.eclipticLongitudeProperty = new DerivedProperty([this.planetPositionProperty], (pos) =>
       Math.atan2(pos.y, pos.x),
+    );
+
+    this.isRetrogradeProperty = new DerivedProperty(
+      [...geomDeps, this.motionRateProperty] as const,
+      (re, ecc, apogDeg, type, sun, anomaly, motionRate) => {
+        const sunStep = PTOLEMAIC_SUN_RATE * RETROGRADE_HALF_STEP;
+        const anomalyStep = ((motionRate * Math.PI) / 180) * RETROGRADE_HALF_STEP;
+        const before = PtolemaicModel.computePlanetPosition(
+          re,
+          ecc,
+          apogDeg,
+          type,
+          sun - sunStep,
+          anomaly - anomalyStep,
+        );
+        const after = PtolemaicModel.computePlanetPosition(
+          re,
+          ecc,
+          apogDeg,
+          type,
+          sun + sunStep,
+          anomaly + anomalyStep,
+        );
+        // The sign of the cross product is the sign of the longitude change.
+        return before.x * after.y - before.y * after.x < 0;
+      },
+    );
+
+    this.matchesPresetProperty = new DerivedProperty(
+      [
+        this.presetKeyProperty,
+        this.epicycleSizeProperty,
+        this.eccentricityProperty,
+        this.motionRateProperty,
+        this.apogeeAngleProperty,
+        this.planetTypeProperty,
+      ],
+      (presetIndex, epicycleSize, eccentricity, motionRate, apogeeAngle, planetType) => {
+        const key = PRESET_KEYS[presetIndex];
+        const selected = key === undefined ? null : PLANET_PRESETS[key];
+        return (
+          selected !== null &&
+          epicycleSize === selected.epicycleSize &&
+          eccentricity === selected.eccentricity &&
+          motionRate === selected.motionRate &&
+          apogeeAngle === selected.apogeeAngle &&
+          planetType === selected.planetType
+        );
+      },
     );
 
     // Combo box selection change marks the preset as dirty (AS: enableButton).
@@ -250,19 +303,34 @@ export class PtolemaicModel implements TModel {
     );
   }
 
+  private static computePlanetPosition(
+    this: void,
+    re: number,
+    ecc: number,
+    apogDeg: number,
+    type: PlanetType,
+    sun: number,
+    anomaly: number,
+  ): Vector2 {
+    const epicCenter = PtolemaicModel.computeEpicycleCenter(ecc, apogDeg, type, sun, anomaly);
+    const epiDrive = type === PlanetType.SUPERIOR ? sun : anomaly;
+    return epicCenter.plusXY(re * Math.cos(epiDrive), re * Math.sin(epiDrive));
+  }
+
   /**
    * Compute the planet position for an arbitrary (anomaly, sunAngle) pair using
    * the *current* physical parameters. Used by the trail resampler so it can
    * reconstruct the path at uniform time steps independent of frame rate.
    */
   public samplePlanetPosition(anomaly: number, sunAngle: number): Vector2 {
-    const re = this.epicycleSizeProperty.value;
-    const ecc = this.eccentricityProperty.value;
-    const apogDeg = this.apogeeAngleProperty.value;
-    const type = this.planetTypeProperty.value;
-    const epicCenter = PtolemaicModel.computeEpicycleCenter(ecc, apogDeg, type, sunAngle, anomaly);
-    const epiDrive = type === PlanetType.SUPERIOR ? sunAngle : anomaly;
-    return epicCenter.plusXY(re * Math.cos(epiDrive), re * Math.sin(epiDrive));
+    return PtolemaicModel.computePlanetPosition(
+      this.epicycleSizeProperty.value,
+      this.eccentricityProperty.value,
+      this.apogeeAngleProperty.value,
+      this.planetTypeProperty.value,
+      sunAngle,
+      anomaly,
+    );
   }
 
   /** Current per-day angular rates (radians/day). */
@@ -338,9 +406,13 @@ export class PtolemaicModel implements TModel {
   }
 
   public step(dt: number): void {
-    if (!this.timer.isPlayingProperty.value) {
-      return;
+    if (this.timer.isPlayingProperty.value) {
+      this.stepOnce(dt);
     }
+  }
+
+  /** Advance by dt seconds of animation whether playing or not (Step Forward button). */
+  public stepOnce(dt: number): void {
     const dtDays = dt * this.animationRateProperty.value;
     const sunRate = this.getSunRate();
     const anomalyRate = this.getAnomalyRate();

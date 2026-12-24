@@ -47,14 +47,17 @@ function lonToX(lon: number): number {
 }
 
 export class ConfigurationsZodiacStrip extends Node {
+  /** Panning offset (px) — drag the strip horizontally (Flash setOffset). */
+  private readonly offsetProperty: NumberProperty;
+
   public constructor(model: ConfigurationsModel) {
     super();
 
     const s = StringManager.getInstance().getConfigurationsStrings();
     const a11y = StringManager.getInstance().getConfigurationsA11yStrings();
 
-    // Panning offset (px) — drag the strip horizontally (Flash setOffset).
     const offsetProperty = new NumberProperty(0);
+    this.offsetProperty = offsetProperty;
 
     // ── Band background (also the drag surface) ──────────────────────────
     // Focusable so the RichDragListener's left/right keyboard pan is reachable.
@@ -275,6 +278,11 @@ export class ConfigurationsZodiacStrip extends Node {
         }
       },
     );
+  }
+
+  /** Undo any panning. */
+  public reset(): void {
+    this.offsetProperty.reset();
   }
 }
 

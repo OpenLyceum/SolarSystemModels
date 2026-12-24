@@ -13,9 +13,9 @@
  *   - currentDetailsContent — a LIVE paragraph describing current state
  *   - interactionHintContent — a short hint on how to get started
  *
- * currentDetailsContent is a DerivedProperty over the observer/target planet
- * presets, the current time, and (if locked) the current configuration name,
- * so the paragraph updates as the sim runs.
+ * currentDetailsContent names each planet (or gives its orbit radius when no
+ * preset matches), the target's elongation, the current time, and (if locked)
+ * the current configuration, so the paragraph updates as the sim runs.
  */
 import { DerivedProperty } from "scenerystack/axon";
 import { toFixed } from "scenerystack/dot";
@@ -23,7 +23,6 @@ import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { StringManager } from "../../i18n/StringManager.js";
 import type { ConfigurationsModel } from "../model/ConfigurationsModel.js";
-import { PRESET_KEYS } from "../model/ConfigurationsPlanet.js";
 import { eventNameLabel } from "./eventNameLabel.js";
 
 export class ConfigurationsScreenSummaryContent extends ScreenSummaryContent {
@@ -41,40 +40,52 @@ export class ConfigurationsScreenSummaryContent extends ScreenSummaryContent {
       strings.saturnStringProperty,
     ] as const;
 
-    // Locale-sensitive event labels are resolved via eventNameLabel() inside the
-    // derivation; oppositionStringProperty is included so locale switches refresh.
-    const currentDetailsProperty = new DerivedProperty(
+    // The preset index is −1 when the orbit radius matches no planet.
+    const describePlanet = (presetIndex: number, semimajorAxis: number): string =>
+      planetLabelProperties[presetIndex]?.value ??
+      StringUtils.fillIn(a11y.orbitRadiusPatternStringProperty.value, { radius: toFixed(semimajorAxis, 2) });
+
+    const describeElongation = (degrees: number): string => {
+      const patternProperty = {
+        E: a11y.elongationEastPatternStringProperty,
+        W: a11y.elongationWestPatternStringProperty,
+      }[model.elongationLabelProperty.value];
+      return StringUtils.fillIn((patternProperty ?? a11y.elongationPatternStringProperty).value, {
+        degrees: toFixed(Math.abs(degrees), 1),
+      });
+    };
+
+    // Event labels are resolved via eventNameLabel() inside the derivation; the a11y
+    // patterns update after them on a locale change, so the text refreshes.
+    const currentDetailsProperty = DerivedProperty.deriveAny(
       [
         model.preset1IndexProperty,
         model.preset2IndexProperty,
+        model.semimajorAxis1Property,
+        model.semimajorAxis2Property,
+        model.elongationDegProperty,
+        model.elongationLabelProperty,
         model.timeProperty,
         model.currentConfigurationProperty,
         a11y.currentDetailsTemplateStringProperty,
         a11y.currentConfigurationTemplateStringProperty,
-        strings.oppositionStringProperty,
+        a11y.orbitRadiusPatternStringProperty,
+        a11y.elongationPatternStringProperty,
+        a11y.elongationEastPatternStringProperty,
+        a11y.elongationWestPatternStringProperty,
         ...planetLabelProperties,
-      ] as const,
-      (
-        preset1Index,
-        preset2Index,
-        time,
-        currentConfiguration,
-        template,
-        configTemplate,
-        _oppositionLabel,
-        ...planetLabels
-      ) => {
-        const earthIndex = PRESET_KEYS.indexOf("earth");
-        const observerLabel = planetLabels[preset1Index] ?? planetLabels[earthIndex];
-        const targetLabel = planetLabels[preset2Index] ?? planetLabels[earthIndex];
-        const configName = eventNameLabel(currentConfiguration);
-        const configPart = configName === "" ? "" : StringUtils.fillIn(configTemplate, { name: configName });
-
-        return StringUtils.fillIn(template, {
-          observer: observerLabel ?? "",
-          target: targetLabel ?? "",
-          time: toFixed(time, 2),
-          configuration: configPart,
+      ],
+      () => {
+        const configName = eventNameLabel(model.currentConfigurationProperty.value);
+        return StringUtils.fillIn(a11y.currentDetailsTemplateStringProperty.value, {
+          observer: describePlanet(model.preset1IndexProperty.value, model.semimajorAxis1Property.value),
+          target: describePlanet(model.preset2IndexProperty.value, model.semimajorAxis2Property.value),
+          elongation: describeElongation(model.elongationDegProperty.value),
+          time: toFixed(model.timeProperty.value, 2),
+          configuration:
+            configName === ""
+              ? ""
+              : StringUtils.fillIn(a11y.currentConfigurationTemplateStringProperty.value, { name: configName }),
         }).trim();
       },
     );

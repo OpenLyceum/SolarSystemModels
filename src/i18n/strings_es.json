@@ -134,7 +134,13 @@
         "controlArea": "El área de control tiene controles para el planeta y para los tamaños y velocidades de su deferente y su epiciclo, además de un botón Restablecer todo que devuelve la pantalla a su estado inicial.",
         "interactionHint": "Ajusta el deferente y el epiciclo para ver cómo parece moverse el planeta visto desde la Tierra."
       },
-      "currentDetailsTemplate": "Preset de planeta: {{preset}}. La animación está {{playState}}, a {{rate}} días por segundo.",
+      "currentDetailsTemplate": "{{presetStatus}} {{planetType}}, tamaño del epiciclo {{epicycleSize}}, excentricidad {{eccentricity}}, velocidad angular {{motionRate}} grados por día, ángulo de apogeo {{apogeeAngle}} grados. Visto desde la Tierra, el planeta está en {{sign}}, {{direction}}. La animación está {{playState}}, a {{rate}} días por segundo.",
+      "presetMatchesPattern": "Preajuste de planeta: {{preset}}.",
+      "presetDiffersPattern": "Preajuste seleccionado: {{preset}}, pero los valores actuales son distintos.",
+      "superiorPlanet": "Planeta superior",
+      "inferiorPlanet": "Planeta inferior",
+      "movingForward": "en movimiento directo (hacia el este)",
+      "movingBackward": "en movimiento retrógrado (hacia el oeste)",
       "playing": "en marcha",
       "paused": "en pausa",
       "controls": {
@@ -178,11 +184,15 @@
     },
     "configurations": {
       "screenSummary": {
-        "playArea": "El área de juego muestra el sistema solar centrado en el Sol con la Tierra y otro planeta, y la configuración, como la oposición o la conjunción, que forman.",
+        "playArea": "El área de juego muestra el sistema solar centrado en el Sol con el planeta del observador y un planeta objetivo en órbitas circulares, y la configuración, como la oposición o la conjunción, que forman.",
         "controlArea": "El área de control tiene controles para elegir un planeta y su órbita y para animar las órbitas, además de un botón Restablecer todo que devuelve la pantalla a su estado inicial.",
         "interactionHint": "Elige un planeta y anima las órbitas para ver cómo se forman las configuraciones planetarias."
       },
-      "currentDetailsTemplate": "Planeta del observador: {{observer}}. Planeta objetivo: {{target}}. Tiempo actual: {{time}} años. {{configuration}}",
+      "currentDetailsTemplate": "Planeta del observador: {{observer}}. Planeta objetivo: {{target}}. Elongación del objetivo: {{elongation}}. Tiempo actual: {{time}} años. {{configuration}}",
+      "orbitRadiusPattern": "órbita de {{radius}} UA",
+      "elongationPattern": "{{degrees}} grados",
+      "elongationEastPattern": "{{degrees}} grados al este del Sol",
+      "elongationWestPattern": "{{degrees}} grados al oeste del Sol",
       "currentConfigurationTemplate": "Actualmente en {{name}}.",
       "controls": {
         "observerPlanet": "Selector del planeta del observador",
@@ -208,7 +218,7 @@
         "targetDrag": "Planeta objetivo — arrastrar para fijar el tiempo",
         "targetDragHelpText": "Arrastra o usa las flechas izquierda y derecha para mover el planeta objetivo en su órbita.",
         "timelineScroll": "Línea de tiempo — arrastrar para desplazar el tiempo",
-        "timelineEvent": "Evento de la línea de tiempo — activar para ir a este evento",
+        "timelineEventPattern": "Ir al evento: {{event}}, {{time}} años",
         "cancelCountdown": "Cancelar la cuenta regresiva de pausa",
         "zodiacBand": "Banda del zodíaco — arrastrar para desplazar"
       },

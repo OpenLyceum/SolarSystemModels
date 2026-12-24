@@ -55,6 +55,7 @@ export type ConfigurationsScreenViewOptions = ScreenViewOptions;
 export class ConfigurationsScreenView extends ScreenView {
   // Rebuilt whenever the orbital radii change, so its scale always fits both orbits.
   private readonly mvtProperty: TReadOnlyProperty<ModelViewTransform2>;
+  private readonly zodiacStrip: ConfigurationsZodiacStrip;
 
   public constructor(
     model: ConfigurationsModel,
@@ -241,10 +242,7 @@ export class ConfigurationsScreenView extends ScreenView {
             shiftDragDelta: 0.01,
             start: beginDrag,
             drag: (_event, listener) => {
-              const planetAngle = id === 1 ? model.angle1Property.value : model.angle2Property.value;
-              const angle = mod2pi(planetAngle + listener.modelDelta.x);
-              const snap = model.snapToEventsProperty.value;
-              model.setTimeByPlanetAngle(id, angle, snap, angleThreshold);
+              model.stepTimeByPlanetAngle(id, listener.modelDelta.x, model.snapToEventsProperty.value);
             },
             end: () => {
               model.thawAnimation(wasPlaying);
@@ -290,6 +288,7 @@ export class ConfigurationsScreenView extends ScreenView {
 
     // ── Zodiac strip at bottom ──────────────────────────────────────────────
     const zodiacStrip = new ConfigurationsZodiacStrip(model);
+    this.zodiacStrip = zodiacStrip;
     zodiacStrip.left = 0;
     zodiacStrip.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
     this.addChild(zodiacStrip);
@@ -403,6 +402,6 @@ export class ConfigurationsScreenView extends ScreenView {
   }
 
   public reset(): void {
-    // model.reset() handles all state
+    this.zodiacStrip.reset();
   }
 }

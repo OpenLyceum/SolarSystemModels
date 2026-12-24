@@ -12,6 +12,13 @@ import { INNER_OBSERVER_EVENT_KEYS, OUTER_OBSERVER_EVENT_KEYS } from "./EventNam
 
 const TWO_PI = 2 * Math.PI;
 
+/** Separation (AU) restored when a slider lands one orbit exactly on the other. */
+const AXIS_COLLISION_NUDGE = 0.01;
+/** Axes closer than this (AU) count as the same orbit, which has no synodic period. */
+const AXIS_EQUALITY_TOLERANCE = 1e-10;
+/** Fraction of a synodic period within which a time counts as already on an event. */
+const EVENT_TIME_TOLERANCE = 1e-9;
+
 function mod2pi(x: number): number {
   return ((x % TWO_PI) + TWO_PI) % TWO_PI;
 }
@@ -28,9 +35,9 @@ export class ConfigurationsModel implements TModel {
   public readonly semimajorAxis2Property: NumberProperty;
   /**
    * Kepler period a^1.5 (years). Kept as a NumberProperty (not DerivedProperty)
-   * so setSemimajorAxis can read the *previous* period after NumberControl has
-   * already written the new axis — needed for epoch-preserving angle updates.
-   * Always update via setSemimajorAxis / reset; never write axis alone.
+   * so setSemimajorAxis can read the *previous* period after a slider has already
+   * written the new axis — needed for epoch-preserving angle updates. Writing an
+   * axis Property directly is safe: onAxisWritten() brings the rest up to date.
    */
   public readonly period1Property: NumberProperty;
   public readonly period2Property: NumberProperty;
@@ -83,6 +90,9 @@ export class ConfigurationsModel implements TModel {
   private nextEventNumber = 0;
   private nextCycleNumber = 0;
   private nextEventTime = 0;
+
+  /** True while the model itself writes an axis, so onAxisWritten() does not react. */
+  private writingAxes = false;
 
   // ── Private slew state ─────────────────────────────────────────────────────
   private slewActive = false;
@@ -203,6 +213,54 @@ export class ConfigurationsModel implements TModel {
     this.calculateSystemProperties();
     this.syncPresetIndices();
     this.setTime(0);
+
+    // Sliders write the axis Properties directly.
+    this.semimajorAxis1Property.lazyLink((a, oldA) => this.onAxisWritten(1, a, oldA));
+    this.semimajorAxis2Property.lazyLink((a, oldA) => this.onAxisWritten(2, a, oldA));
+
+    // Play during the pause at an event means "continue now".
+    this.timer.isPlayingProperty.lazyLink((isPlaying) => {
+      if (isPlaying) {
+        this.cancelCountdown();
+      }
+    });
+  }
+
+  /**
+   * Bring period, epoch and event schedule up to date after a slider wrote an axis.
+   * If the two orbits now coincide, move this one just past the other (Flash:
+   * setSemimajorAxisFromSlider). That needs a different value, so it is deferred
+   * until this Property's notification is over, and skipped if the collision has
+   * been resolved by then (Reset All, or another slider step).
+   */
+  private onAxisWritten(id: 1 | 2, newA: number, oldA: number): void {
+    if (this.writingAxes || this.setSemimajorAxis(id, newA)) {
+      return;
+    }
+    queueMicrotask(() => {
+      if (this.axisProperty(id).value === newA && this.isOnOtherOrbit(id, newA)) {
+        this.nudgeAxis(id, newA, oldA);
+      }
+    });
+  }
+
+  private nudgeAxis(id: 1 | 2, attempted: number, previous: number): void {
+    const { min, max } = SEMIMAJOR_AXIS_RANGE;
+    let direction = previous < attempted ? 1 : -1;
+    if (attempted >= max - AXIS_COLLISION_NUDGE) {
+      direction = -1;
+    } else if (attempted <= min + AXIS_COLLISION_NUDGE) {
+      direction = 1;
+    }
+    this.setSemimajorAxis(id, attempted + direction * AXIS_COLLISION_NUDGE);
+  }
+
+  private axisProperty(id: 1 | 2): NumberProperty {
+    return id === 1 ? this.semimajorAxis1Property : this.semimajorAxis2Property;
+  }
+
+  private isOnOtherOrbit(id: 1 | 2, a: number): boolean {
+    return Math.abs(a - this.axisProperty(id === 1 ? 2 : 1).value) < AXIS_EQUALITY_TOLERANCE;
   }
 
   /**
@@ -281,34 +339,27 @@ export class ConfigurationsModel implements TModel {
   // ── Public API ─────────────────────────────────────────────────────────────
 
   public setSemimajorAxis(id: 1 | 2, newA: number, keepEpochFixed = false): boolean {
-    const otherA = id === 1 ? this.semimajorAxis2Property.value : this.semimajorAxis1Property.value;
-    if (Math.abs(newA - otherA) < 1e-10) {
+    if (this.isOnOtherOrbit(id, newA)) {
       return false;
     }
 
-    const oldPeriod = id === 1 ? this.period1Property.value : this.period2Property.value;
+    const periodProp = id === 1 ? this.period1Property : this.period2Property;
+    const oldPeriod = periodProp.value;
     const epochProp = id === 1 ? this.epochAngle1Property : this.epochAngle2Property;
     const newPeriod = newA ** 1.5;
 
-    if (!keepEpochFixed) {
+    // An unchanged period needs no correction (and would only pick up rounding error).
+    if (!keepEpochFixed && newPeriod !== oldPeriod) {
       const currentAngle = epochProp.value + (TWO_PI * this.timeProperty.value) / oldPeriod;
       const newEpoch = mod2pi(currentAngle - (TWO_PI * this.timeProperty.value) / newPeriod);
       epochProp.value = newEpoch;
     }
 
-    // NumberControl may already have written newA; skip so a listener that called
-    // us does not reenter the same Property.
-    if (id === 1) {
-      if (this.semimajorAxis1Property.value !== newA) {
-        this.semimajorAxis1Property.value = newA;
-      }
-      this.period1Property.value = newPeriod;
-    } else {
-      if (this.semimajorAxis2Property.value !== newA) {
-        this.semimajorAxis2Property.value = newA;
-      }
-      this.period2Property.value = newPeriod;
-    }
+    periodProp.value = newPeriod;
+    // A no-op when a slider already wrote newA.
+    this.writingAxes = true;
+    this.axisProperty(id).value = newA;
+    this.writingAxes = false;
 
     this.calculateSystemProperties();
     this.syncPresetIndices();
@@ -319,10 +370,12 @@ export class ConfigurationsModel implements TModel {
       this.lockedEventIndexProperty.value >= 0 &&
       this.lockedEventIndexProperty.value % 2 === 0
     ) {
+      const event = this.lockedEventIndexProperty.value;
+      const eventTime = this.eventTimesListProperty.value[event] ?? 0;
       const cycle = roundSymmetric(
-        (this.timeProperty.value - this.cycleOffsetProperty.value) / this.synodicPeriodProperty.value,
+        (this.timeProperty.value - this.cycleOffsetProperty.value - eventTime) / this.synodicPeriodProperty.value,
       );
-      this.setTimeByCycleAndEventNumbers(cycle, this.lockedEventIndexProperty.value);
+      this.setTimeByCycleAndEventNumbers(cycle, event);
     } else {
       this.setTime(this.timeProperty.value);
     }
@@ -456,6 +509,53 @@ export class ConfigurationsModel implements TModel {
   }
 
   /**
+   * Move a planet by a signed angle (keyboard steps), which moves time. With
+   * snapToEvents, a step that reaches or crosses an event stops on it. The event
+   * being left is never a target, however small the step, so a keyboard user can
+   * always move away from an alignment.
+   */
+  public stepTimeByPlanetAngle(id: 1 | 2, angleDelta: number, snapToEvents: boolean): void {
+    const period = id === 1 ? this.period1Property.value : this.period2Property.value;
+    const time = this.timeProperty.value;
+    const newTime = time + (angleDelta * period) / TWO_PI;
+
+    if (snapToEvents) {
+      const reached = this.findFirstEventReached(time, newTime);
+      if (reached !== null) {
+        this.setTimeByCycleAndEventNumbers(reached.cycle, reached.event);
+        return;
+      }
+    }
+    this.setTime(newTime);
+  }
+
+  /** First event met on the way from startTime (excluded) to endTime (included), in either direction. */
+  private findFirstEventReached(startTime: number, endTime: number): { cycle: number; event: number } | null {
+    const cycleOffset = this.cycleOffsetProperty.value;
+    const synodic = this.synodicPeriodProperty.value;
+    const eventTimes = this.eventTimesListProperty.value;
+    const direction = Math.sign(endTime - startTime);
+    const tolerance = EVENT_TIME_TOLERANCE * synodic;
+    const stepSize = Math.abs(endTime - startTime);
+    const startCycle = Math.floor((startTime - cycleOffset) / synodic);
+
+    // The nearest event either way lies in the current cycle or a neighbouring one.
+    let first: { cycle: number; event: number } | null = null;
+    let firstDistance = stepSize + tolerance;
+    for (let cycle = startCycle - 1; cycle <= startCycle + 1; cycle++) {
+      for (let event = 0; event < eventTimes.length; event++) {
+        const eventTime = cycleOffset + cycle * synodic + (eventTimes[event] ?? 0);
+        const distance = (eventTime - startTime) * direction;
+        if (distance > tolerance && distance <= firstDistance) {
+          first = { cycle, event };
+          firstDistance = distance;
+        }
+      }
+    }
+    return first;
+  }
+
+  /**
    * Compute the 4 event angles relative to the other planet's current position.
    * Returns [0]=opposition/infConj, [1]=quad/westElong, [2]=conj/supConj, [3]=quad/eastElong.
    */
@@ -549,6 +649,7 @@ export class ConfigurationsModel implements TModel {
     this.countdownRemainingProperty.value = 0;
     this.epochAngle1Property.value = 0;
     this.epochAngle2Property.value = 0;
+    this.timelineTimeOffsetProperty.value = 0;
     this.calculateSystemProperties();
     this.setTime(0);
   }
@@ -573,11 +674,17 @@ export class ConfigurationsModel implements TModel {
   }
 
   /**
-   * Freeze the animation onEnterFrame during a planet drag (Flash:
-   * freezeAnimation). Cancels any active countdown and stops stepping.
+   * Freeze the animation onEnterFrame during a planet or timeline drag (Flash:
+   * freezeAnimation). Cancels any active countdown or slew, so neither overwrites
+   * the time the drag sets.
    */
   public freezeAnimation(): void {
     this.cancelCountdown();
+    if (this.slewActive) {
+      this.slewActive = false;
+      // The slew moves only timeProperty; refresh the cycle, next event and lock.
+      this.setTime(this.timeProperty.value);
+    }
   }
 
   /**
@@ -716,9 +823,12 @@ export class ConfigurationsModel implements TModel {
     this.slewActive = false;
     this.countdownElapsed = -1;
 
-    // Reset to defaults (a1=1 Earth, a2=2.4)
+    // Reset to defaults (a1=1 Earth, a2=2.4). The orbits may coincide between the
+    // two writes (a target at 1 AU), which must not count as a slider collision.
+    this.writingAxes = true;
     this.semimajorAxis1Property.value = 1;
     this.semimajorAxis2Property.value = 2.4;
+    this.writingAxes = false;
     this.period1Property.value = 1 ** 1.5;
     this.period2Property.value = 2.4 ** 1.5;
     this.epochAngle1Property.value = 0;

@@ -141,52 +141,6 @@ export class ConfigurationsControlPanel extends SolarSystemModelsPanel {
       }),
     );
 
-    // Sync slider changes through setSemimajorAxis (updates periods/epochs).
-    // When axes would be equal, nudge away like Flash setSemimajorAxisFromSlider.
-    const AXIS_DELTA = 0.01;
-    const nudgeAxis = (id: 1 | 2, attempted: number, previous: number): void => {
-      const other = id === 1 ? model.semimajorAxis2Property.value : model.semimajorAxis1Property.value;
-      const prop = id === 1 ? model.semimajorAxis1Property : model.semimajorAxis2Property;
-      let nudged: number;
-      if (attempted >= SEMIMAJOR_AXIS_RANGE.max - 1e-12) {
-        nudged = SEMIMAJOR_AXIS_RANGE.max - AXIS_DELTA;
-      } else if (attempted <= SEMIMAJOR_AXIS_RANGE.min + 1e-12) {
-        nudged = SEMIMAJOR_AXIS_RANGE.min + AXIS_DELTA;
-      } else if (previous < other) {
-        nudged = other + AXIS_DELTA;
-      } else {
-        nudged = other - AXIS_DELTA;
-      }
-      nudged = Math.min(SEMIMAJOR_AXIS_RANGE.max, Math.max(SEMIMAJOR_AXIS_RANGE.min, nudged));
-      if (Math.abs(nudged - other) < 1e-10 || !model.setSemimajorAxis(id, nudged, false)) {
-        if (prop.value !== previous) {
-          prop.value = previous;
-        }
-      }
-    };
-
-    // NumberControl already wrote `v`. setSemimajorAxis is a no-op write on success
-    // (same value). On collision it must nudge to a *different* value — defer that
-    // so we are not inside this Property's notification (Axon reentry: 0.25→0.26).
-    model.semimajorAxis1Property.lazyLink((v, oldV) => {
-      if (!model.setSemimajorAxis(1, v, false)) {
-        queueMicrotask(() => {
-          if (model.semimajorAxis1Property.value === v) {
-            nudgeAxis(1, v, oldV);
-          }
-        });
-      }
-    });
-    model.semimajorAxis2Property.lazyLink((v, oldV) => {
-      if (!model.setSemimajorAxis(2, v, false)) {
-        queueMicrotask(() => {
-          if (model.semimajorAxis2Property.value === v) {
-            nudgeAxis(2, v, oldV);
-          }
-        });
-      }
-    });
-
     // ── TimeControlNode ───────────────────────────────────────────────────
     const timeControlNode = new TimeControlNode(model.timer.isPlayingProperty, {
       playPauseStepButtonOptions: {

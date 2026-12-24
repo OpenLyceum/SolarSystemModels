@@ -1,8 +1,8 @@
 import type { ReadOnlyProperty } from "scenerystack/axon";
-import { NumberProperty } from "scenerystack/axon";
+import { DerivedProperty, NumberProperty } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import type { TPaint } from "scenerystack/scenery";
-import { Circle, HBox, type Node, Text, VBox } from "scenerystack/scenery";
+import { Circle, HBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
 import { RectangularPushButton } from "scenerystack/sun";
 import {
@@ -17,7 +17,7 @@ import { PANEL_CONTENT_SPACING, PANEL_WIDTH } from "../../SolarSystemModelsConst
 const TITLE_FONT = new PhetFont({ size: 12, weight: "bold" });
 const TAB_FONT = new PhetFont(11);
 const TAB_FONT_BOLD = new PhetFont({ size: 11, weight: "bold" });
-const INFO_FONT = new PhetFont(11);
+const INFO_FONT = new PhetFont(13);
 
 interface KeyTab {
   swatchFill: TPaint;
@@ -31,6 +31,8 @@ interface KeyTab {
  * Port of the Flash "Key" panel (DefineSprite_256).
  */
 export class PtolemaicKeyPanel extends SolarSystemModelsPanel {
+  private readonly selectedTabProperty: NumberProperty;
+
   public constructor() {
     const s = StringManager.getInstance().getPtolemaicStrings();
 
@@ -104,17 +106,15 @@ export class PtolemaicKeyPanel extends SolarSystemModelsPanel {
     const tabRow = new HBox({ children: tabButtons, spacing: 2, align: "center" });
 
     // ── Info text field (updates with the selected tab) ──────────────────
-    const infoText = new Text(tabs[0].infoProperty, {
+    const infoStringProperty = DerivedProperty.deriveAny(
+      [selectedTabProperty, ...tabs.map((tab) => tab.infoProperty)],
+      () => (tabs[selectedTabProperty.value] ?? tabs[0]).infoProperty.value,
+    );
+    const infoText = new RichText(infoStringProperty, {
       font: INFO_FONT,
       fill: SolarSystemModelsColors.textColorProperty,
-      maxWidth: PANEL_WIDTH - 20,
-    });
-
-    selectedTabProperty.link((idx) => {
-      const tab = tabs[idx];
-      if (tab !== undefined) {
-        infoText.string = tab.infoProperty.value;
-      }
+      lineWrap: tabRow.width,
+      accessibleParagraph: infoStringProperty,
     });
 
     const content = new VBox({
@@ -124,5 +124,11 @@ export class PtolemaicKeyPanel extends SolarSystemModelsPanel {
     });
 
     super(content, { minWidth: PANEL_WIDTH });
+    this.selectedTabProperty = selectedTabProperty;
+  }
+
+  /** Return to the first tab. */
+  public reset(): void {
+    this.selectedTabProperty.reset();
   }
 }

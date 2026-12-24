@@ -46,6 +46,7 @@ const KEY_PANEL_GAP = 8;
 export class PtolemaicScreenView extends ScreenView {
   private readonly pathTrail: PtolemaicPathTrail;
   private readonly mvtProperty: TReadOnlyProperty<ModelViewTransform2>;
+  private readonly keyPanel: PtolemaicKeyPanel;
 
   public constructor(
     model: PtolemaicModel,
@@ -369,6 +370,7 @@ export class PtolemaicScreenView extends ScreenView {
     this.addChild(timeReadout);
 
     const keyPanel = new PtolemaicKeyPanel();
+    this.keyPanel = keyPanel;
 
     // ── Reset All button ───────────────────────────────────────────────────
     const resetAllButton = new ResetAllButton({
@@ -399,5 +401,6 @@ export class PtolemaicScreenView extends ScreenView {
 
   public reset(): void {
     // Trail + ghosting rebuild automatically via the Multilink on model state.
+    this.keyPanel.reset();
   }
 }

@@ -16,6 +16,10 @@ const W = CONFIGURATIONS_TIMELINE_WIDTH;
 const H = CONFIGURATIONS_TIMELINE_HEIGHT;
 const CYCLE_HEIGHT_PX = 150;
 const MIN_UNIT_PX = 20;
+const EVENTS_PER_CYCLE = 4;
+/** Cycles drawn on each side of the current one. */
+const NEIGHBOR_CYCLES = 3;
+const HOTSPOT_COUNT = (2 * NEIGHBOR_CYCLES + 1) * EVENTS_PER_CYCLE;
 /** Flash Timeline.as snapDistance (px); timeThreshold = snapDistance / scale. */
 const TIMELINE_SNAP_DISTANCE_PX = 1;
 
@@ -134,19 +138,18 @@ export class ConfigurationsTimeline extends Node {
     selectedEventText.visible = false;
     this.addChild(selectedEventText);
 
-    // Hotspot pool for clickable events: one per drawn mark (7 cycles × 4 events at most).
-    // Each hotspot remembers the cycle and event it was last drawn for, so a press slews to
-    // that mark rather than to whichever cycle the draw loop reached last.
+    // Hotspot pool for clickable events: one per mark that can be drawn (7 cycles × 4 events).
+    // The slot follows from the cycle and event, so a button keeps standing for the same event
+    // while it scrolls. It is reused, and renamed, only after its event has left the timeline.
     const hotspotLayer = new Node();
     this.addChild(hotspotLayer);
     const hotspotPool: { node: Rectangle; cycle: number; event: number }[] = [];
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < HOTSPOT_COUNT; i++) {
       const hotspot = {
         node: new Rectangle(0, -6, W * 0.4, 12, {
           fill: "rgba(0,0,0,0)",
           cursor: "pointer",
           tagName: "button",
-          accessibleName: a11y.controls.timelineEventStringProperty,
           visible: false,
         }),
         cycle: 0,
@@ -160,7 +163,16 @@ export class ConfigurationsTimeline extends Node {
       hotspotPool.push(hotspot);
       hotspotLayer.addChild(hotspot.node);
     }
-    let hotspotIdx = 0;
+
+    /** Pool index of the hotspot that stands for an event. */
+    const hotspotIndex = (cycle: number, event: number): number =>
+      (((cycle * EVENTS_PER_CYCLE + event) % HOTSPOT_COUNT) + HOTSPOT_COUNT) % HOTSPOT_COUNT;
+
+    // Tab order runs from the earliest event to the latest.
+    model.currentCycleNumberProperty.link((currentCycle) => {
+      const first = hotspotIndex(currentCycle - NEIGHBOR_CYCLES, 0);
+      hotspotLayer.pdomOrder = [...hotspotPool.slice(first), ...hotspotPool.slice(0, first)].map(({ node }) => node);
+    });
 
     const drawAxisGrid = (time: number, scale: number): void => {
       const unitTimeMin = MIN_UNIT_PX / scale;
@@ -173,7 +185,8 @@ export class ConfigurationsTimeline extends Node {
 
       for (let tk = -halfRangeTicks; tk <= halfRangeTicks; tk++) {
         const tickTime = baseTick + tk * unitTime;
-        const y = H / 2 - (tickTime - time) * scale;
+        // Later times are drawn lower: Past is above the cursor line, Future below it.
+        const y = H / 2 + (tickTime - time) * scale;
         if (y < -10 || y > H + 10) {
           continue;
         }
@@ -197,31 +210,38 @@ export class ConfigurationsTimeline extends Node {
       axisLayer.shape = axisShape;
     };
 
+    let labelIdx = 0;
     const drawEventMark = (
       shape: Shape,
       y: number,
+      cycle: number,
       e: number,
+      t: number,
       eventNames: readonly EventNameKey[],
       time: number,
       synodic: number,
     ): void => {
+      const key = eventNames[e];
+      const name = key !== undefined ? eventNameLabel(key) : "";
       shape.moveTo(0, y).lineTo(W * 0.4, y);
       const lbl = labelPool[labelIdx];
       if (lbl !== undefined) {
-        const key = eventNames[e];
-        lbl.string = key !== undefined ? eventNameLabel(key) : "";
+        lbl.string = name;
         lbl.left = W * 0.42;
         lbl.centerY = y;
         lbl.visible = true;
         labelIdx++;
       }
-      const hotspot = hotspotPool[hotspotIdx];
+      const hotspot = hotspotPool[hotspotIndex(cycle, e)];
       if (hotspot !== undefined) {
         hotspot.node.y = y;
         hotspot.cycle = cycle;
         hotspot.event = e;
+        hotspot.node.accessibleName = StringUtils.fillIn(a11y.controls.timelineEventPatternStringProperty.value, {
+          event: name,
+          time: toFixed(t, 2),
+        });
         hotspot.node.visible = true;
-        hotspotIdx++;
       }
       if (
         model.lockedOnEventProperty.value &&
@@ -232,9 +252,6 @@ export class ConfigurationsTimeline extends Node {
         selectedEventBg.visible = true;
       }
     };
-    let cycle = 0;
-    let t = 0;
-    let labelIdx = 0;
     const drawEventMarks = (
       time_: number,
       scale: number,
@@ -246,17 +263,20 @@ export class ConfigurationsTimeline extends Node {
     ): void => {
       const shape = new Shape();
       labelIdx = 0;
-      hotspotIdx = 0;
 
-      for (let dc = -3; dc <= 3; dc++) {
-        cycle = currentCycle + dc;
-        for (let e = 0; e < 4; e++) {
-          t = cycleOffset + cycle * synodic + (eventTimes[e] ?? 0);
-          const y = H / 2 - (t - time_) * scale;
+      for (let dc = -NEIGHBOR_CYCLES; dc <= NEIGHBOR_CYCLES; dc++) {
+        const cycle = currentCycle + dc;
+        for (let e = 0; e < EVENTS_PER_CYCLE; e++) {
+          const t = cycleOffset + cycle * synodic + (eventTimes[e] ?? 0);
+          const y = H / 2 + (t - time_) * scale;
           if (y < -20 || y > H + 20) {
+            const hidden = hotspotPool[hotspotIndex(cycle, e)];
+            if (hidden !== undefined) {
+              hidden.node.visible = false;
+            }
             continue;
           }
-          drawEventMark(shape, y, e, eventNames, time_, synodic);
+          drawEventMark(shape, y, cycle, e, t, eventNames, time_, synodic);
         }
       }
 
@@ -264,12 +284,6 @@ export class ConfigurationsTimeline extends Node {
         const lbl = labelPool[i];
         if (lbl !== undefined) {
           lbl.visible = false;
-        }
-      }
-      for (let i = hotspotIdx; i < hotspotPool.length; i++) {
-        const hotspot = hotspotPool[i];
-        if (hotspot !== undefined) {
-          hotspot.node.visible = false;
         }
       }
       eventLayer.shape = shape;
@@ -315,6 +329,8 @@ export class ConfigurationsTimeline extends Node {
         model.lockedOnEventProperty,
         model.lockedEventIndexProperty,
         s.yearsValuePatternStringProperty,
+        // Also covers the event names: a locale change updates them before this string.
+        a11y.controls.timelineEventPatternStringProperty,
       ] as const,
       update,
     );

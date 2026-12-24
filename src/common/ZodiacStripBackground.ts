@@ -10,6 +10,9 @@ import SolarSystemModelsColors from "../SolarSystemModelsColors.js";
  * by the caller on top of this Node.
  */
 export class ZodiacStripBackground extends Node {
+  /** Layer above the opaque band and below the labels and dividers, for a caller's trail. */
+  public readonly trailLayer = new Node();
+
   public constructor(width: number, height: number, signStringProperties: readonly TReadOnlyProperty<string>[]) {
     super();
 
@@ -19,6 +22,7 @@ export class ZodiacStripBackground extends Node {
       lineWidth: 1,
     });
     this.addChild(band);
+    this.addChild(this.trailLayer);
 
     const segW = width / 12;
     signStringProperties.forEach((signStringProperty, i) => {

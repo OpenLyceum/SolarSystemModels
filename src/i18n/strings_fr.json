@@ -134,7 +134,13 @@
         "controlArea": "La zone de contrôle comporte des commandes pour la planète et pour les tailles et vitesses de son déférent et de son épicycle, ainsi qu'un bouton Tout réinitialiser qui ramène l'écran à son état initial.",
         "interactionHint": "Ajustez le déférent et l'épicycle pour voir comment la planète semble se déplacer vue depuis la Terre."
       },
-      "currentDetailsTemplate": "Préréglage de planète : {{preset}}. L'animation est {{playState}}, à {{rate}} jours par seconde.",
+      "currentDetailsTemplate": "{{presetStatus}} {{planetType}}, taille de l'épicycle {{epicycleSize}}, excentricité {{eccentricity}}, vitesse angulaire {{motionRate}} degrés par jour, angle d'apogée {{apogeeAngle}} degrés. Vue de la Terre, la planète est dans le signe {{sign}}, {{direction}}. L'animation est {{playState}}, à {{rate}} jours par seconde.",
+      "presetMatchesPattern": "Préréglage de planète : {{preset}}.",
+      "presetDiffersPattern": "Préréglage sélectionné : {{preset}}, mais les valeurs actuelles en diffèrent.",
+      "superiorPlanet": "Planète supérieure",
+      "inferiorPlanet": "Planète inférieure",
+      "movingForward": "en mouvement direct (vers l'est)",
+      "movingBackward": "en mouvement rétrograde (vers l'ouest)",
       "playing": "en cours",
       "paused": "en pause",
       "controls": {
@@ -178,11 +184,15 @@
     },
     "configurations": {
       "screenSummary": {
-        "playArea": "La zone de jeu montre le système solaire centré sur le Soleil avec la Terre et une autre planète, et la configuration, comme l'opposition ou la conjonction, qu'elles forment.",
+        "playArea": "La zone de jeu montre le système solaire centré sur le Soleil avec la planète de l'observateur et une planète cible sur des orbites circulaires, et la configuration, comme l'opposition ou la conjonction, qu'elles forment.",
         "controlArea": "La zone de contrôle comporte des commandes pour choisir une planète et son orbite et pour animer les orbites, ainsi qu'un bouton Tout réinitialiser qui ramène l'écran à son état initial.",
         "interactionHint": "Choisissez une planète et animez les orbites pour voir se former les configurations planétaires."
       },
-      "currentDetailsTemplate": "Planète de l'observateur : {{observer}}. Planète cible : {{target}}. Temps actuel : {{time}} ans. {{configuration}}",
+      "currentDetailsTemplate": "Planète de l'observateur : {{observer}}. Planète cible : {{target}}. Élongation de la cible : {{elongation}}. Temps actuel : {{time}} ans. {{configuration}}",
+      "orbitRadiusPattern": "orbite de {{radius}} UA",
+      "elongationPattern": "{{degrees}} degrés",
+      "elongationEastPattern": "{{degrees}} degrés à l'est du Soleil",
+      "elongationWestPattern": "{{degrees}} degrés à l'ouest du Soleil",
       "currentConfigurationTemplate": "Actuellement en {{name}}.",
       "controls": {
         "observerPlanet": "Sélecteur de planète de l'observateur",
@@ -208,7 +218,7 @@
         "targetDrag": "Planète cible — glisser pour régler le temps",
         "targetDragHelpText": "Faites glisser ou utilisez les flèches gauche et droite pour déplacer la planète cible sur son orbite.",
         "timelineScroll": "Chronologie — glisser pour faire défiler le temps",
-        "timelineEvent": "Événement de chronologie — activer pour aller à cet événement",
+        "timelineEventPattern": "Aller à l'événement : {{event}}, {{time}} ans",
         "cancelCountdown": "Annuler le compte à rebours de pause",
         "zodiacBand": "Bande du zodiaque — glisser pour faire défiler"
       },

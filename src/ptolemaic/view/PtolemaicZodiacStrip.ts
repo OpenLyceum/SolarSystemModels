@@ -32,10 +32,10 @@ function lonToX(lon: number): number {
 function addBar(shape: Shape, prevX: number, curX: number, top: number, bottom: number): void {
   if (curX > WRAP_HIGH && prevX < WRAP_LOW) {
     // Forward wrap: prevX → 0 and W → curX
-    shape.rect(prevX, top, W - prevX, bottom - top).rect(0, top, curX, bottom - top);
+    shape.rect(0, top, prevX, bottom - top).rect(curX, top, W - curX, bottom - top);
   } else if (curX < WRAP_LOW && prevX > WRAP_HIGH) {
-    // Backward wrap: curX → 0 and W → prevX
-    shape.rect(curX, top, W - curX, bottom - top).rect(0, top, prevX, bottom - top);
+    // Backward wrap: prevX → W and 0 → curX
+    shape.rect(prevX, top, W - prevX, bottom - top).rect(0, top, curX, bottom - top);
   } else {
     shape.rect(Math.min(prevX, curX), top, Math.abs(curX - prevX), bottom - top);
   }
@@ -72,16 +72,17 @@ export class PtolemaicZodiacStrip extends Node {
       z.ariesStringProperty,
     ] as const;
 
-    // ── Ghosting segment layers (behind chrome) ───────────────────────────
+    const background = new ZodiacStripBackground(W, H, signStringProperties);
+    this.addChild(background);
+
+    // ── Ghosting segment layers (over the band, under the sign labels) ────
     for (let i = 0; i < NUM_SEGMENTS; i++) {
       const p = new Path(null, {});
       this.ghostSegments.push(p);
-      this.addChild(p);
+      background.trailLayer.addChild(p);
     }
     this.liveBar = new Path(null, {});
-    this.addChild(this.liveBar);
-
-    this.addChild(new ZodiacStripBackground(W, H, signStringProperties));
+    background.trailLayer.addChild(this.liveBar);
 
     // ── Sun marker (yellow circle + "S" label) ────────────────────────────
     const sunMarker = new Circle(7, {
