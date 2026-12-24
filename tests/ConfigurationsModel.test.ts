@@ -1,6 +1,7 @@
 import { Tandem } from "scenerystack/tandem";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ConfigurationsModel } from "../src/configurations/model/ConfigurationsModel.js";
+import { PLANET_PRESETS, PRESET_KEYS } from "../src/configurations/model/ConfigurationsPlanet.js";
 import { EventAction } from "../src/configurations/model/EventAction.js";
 import { ConfigurationsScreenView } from "../src/configurations/view/ConfigurationsScreenView.js";
 import { SolarSystemModelsPreferencesModel } from "../src/preferences/SolarSystemModelsPreferencesModel.js";
@@ -74,21 +75,18 @@ describe("ConfigurationsModel", () => {
     expect(Math.abs(elong)).toBeLessThan(1);
   });
 
-  it("elongation label matches sign", () => {
-    model.setSemimajorAxis(1, 1.0, true);
-    model.setSemimajorAxis(2, 2.4, true);
-    model.epochAngle1Property.value = 0;
+  // Observer at (1, 0) AU, so the Sun is seen at longitude 180° and a target at
+  // (0, ±2.4) AU is 67.4° from it. East is toward increasing longitude.
+  it("a target at lower longitude than the Sun is west of it", () => {
     model.epochAngle2Property.value = Math.PI / 2;
-    model.setTime(0);
-    const elong = model.elongationDegProperty.value;
-    const label = model.elongationLabelProperty.value;
-    if (elong < 0) {
-      expect(label).toBe("E");
-    } else if (elong > 0 && Math.abs(elong - 180) > 0.001) {
-      expect(label).toBe("W");
-    } else {
-      expect(label).toBe("");
-    }
+    expect(model.elongationDegProperty.value).toBeCloseTo((Math.atan2(2.4, 1) * 180) / Math.PI, 6);
+    expect(model.elongationLabelProperty.value).toBe("W");
+  });
+
+  it("a target at higher longitude than the Sun is east of it", () => {
+    model.epochAngle2Property.value = (3 * Math.PI) / 2;
+    expect(model.elongationDegProperty.value).toBeCloseTo((-Math.atan2(2.4, 1) * 180) / Math.PI, 6);
+    expect(model.elongationLabelProperty.value).toBe("E");
   });
 
   // Synodic period
@@ -279,4 +277,181 @@ it("stepping both model and view advances elapsed time once per frame", () => {
   const innerPeriod = Math.min(model.period1Property.value, model.period2Property.value);
   const expectedYears = (dt * model.animationRateProperty.value * innerPeriod) / (2 * Math.PI);
   expect(model.timeProperty.value).toBeCloseTo(expectedYears, 8);
+});
+
+describe("ConfigurationsModel axis changes", () => {
+  const SATURN = PRESET_KEYS.indexOf("saturn");
+  const MARS = PRESET_KEYS.indexOf("mars");
+  const EARTH = PRESET_KEYS.indexOf("earth");
+
+  function createWithView(): ConfigurationsModel {
+    const model = new ConfigurationsModel();
+    new ConfigurationsScreenView(model, new SolarSystemModelsPreferencesModel(), { tandem: Tandem.OPT_OUT });
+    return model;
+  }
+
+  it("choosing a preset at t ≠ 0 leaves both planets where they are", () => {
+    const model = createWithView();
+    model.setTime(0.8);
+    const angle1 = model.angle1Property.value;
+    const angle2 = model.angle2Property.value;
+
+    model.preset2IndexProperty.value = MARS;
+    expect(model.semimajorAxis2Property.value).toBe(PLANET_PRESETS.mars);
+    expect(model.period2Property.value).toBeCloseTo(PLANET_PRESETS.mars ** 1.5, 10);
+    expect(model.angle2Property.value).toBeCloseTo(angle2, 8);
+
+    model.preset1IndexProperty.value = SATURN;
+    expect(model.angle1Property.value).toBeCloseTo(angle1, 8);
+    expect(model.timeProperty.value).toBe(0.8);
+  });
+
+  it("writing an axis directly, as a slider does, keeps the planet's angle and updates its period", () => {
+    const model = new ConfigurationsModel();
+    model.setTime(0.8);
+    const angle2 = model.angle2Property.value;
+    model.semimajorAxis2Property.value = 1.52;
+    expect(model.angle2Property.value).toBeCloseTo(angle2, 8);
+    expect(model.period2Property.value).toBeCloseTo(1.52 ** 1.5, 10);
+    expect(model.preset2IndexProperty.value).toBe(MARS);
+  });
+
+  it("changing an axis while locked on a conjunction does not move time by a cycle", () => {
+    const model = new ConfigurationsModel();
+    model.setTimeByCycleAndEventNumbers(0, 2);
+    const time = model.timeProperty.value;
+    const angle1 = model.angle1Property.value;
+    model.setSemimajorAxis(2, 5.2);
+    expect(model.timeProperty.value).toBeCloseTo(time, 8);
+    expect(model.angle1Property.value).toBeCloseTo(angle1, 8);
+    expect(model.currentConfigurationProperty.value).toBe("conjunction");
+  });
+
+  it("Reset All restores both orbits from Mars observing Earth", async () => {
+    const model = createWithView();
+    model.preset1IndexProperty.value = MARS;
+    model.preset2IndexProperty.value = EARTH;
+    model.setTime(3);
+    expect(model.semimajorAxis1Property.value).toBe(PLANET_PRESETS.mars);
+    expect(model.semimajorAxis2Property.value).toBe(PLANET_PRESETS.earth);
+
+    model.reset();
+    await Promise.resolve();
+    expect(model.semimajorAxis1Property.value).toBe(1);
+    expect(model.semimajorAxis2Property.value).toBe(2.4);
+    expect(model.synodicPeriodProperty.value).toBeCloseTo(1 / (1 - 2.4 ** -1.5), 10);
+    expect(model.angle1Property.value).toBe(0);
+    expect(model.angle2Property.value).toBe(0);
+  });
+
+  it("a slider that lands on the other orbit moves just past it, keeping the planet's angle", async () => {
+    const model = new ConfigurationsModel();
+    model.setTime(0.8);
+    const angle1 = model.angle1Property.value;
+    model.semimajorAxis1Property.value = 2.4;
+    await Promise.resolve();
+    expect(model.semimajorAxis1Property.value).toBeCloseTo(2.41, 10);
+    expect(model.period1Property.value).toBeCloseTo(2.41 ** 1.5, 10);
+    expect(model.angle1Property.value).toBeCloseTo(angle1, 8);
+  });
+
+  it("a slider that collides at the end of its range moves back inside it", async () => {
+    const model = new ConfigurationsModel();
+    model.setSemimajorAxis(2, 10);
+    model.semimajorAxis1Property.value = 10;
+    await Promise.resolve();
+    expect(model.semimajorAxis1Property.value).toBeCloseTo(9.99, 10);
+  });
+
+  it("choosing the preset the other planet is on is rejected", async () => {
+    const model = createWithView();
+    model.preset2IndexProperty.value = EARTH;
+    await Promise.resolve();
+    expect(model.preset2IndexProperty.value).toBe(-1);
+    expect(model.semimajorAxis2Property.value).toBe(2.4);
+  });
+});
+
+describe("ConfigurationsModel keyboard steps", () => {
+  for (const id of [1, 2] as const) {
+    for (const step of [0.05, 0.01, -0.05, -0.01]) {
+      it(`planet ${id} leaves an event with a ${step} rad step, then stops on the next one`, () => {
+        const model = new ConfigurationsModel();
+        const period = id === 1 ? model.period1Property.value : model.period2Property.value;
+        model.setTimeByCycleAndEventNumbers(0, 0);
+
+        model.stepTimeByPlanetAngle(id, step, true);
+        expect(model.lockedOnEventProperty.value).toBe(false);
+        expect(model.timeProperty.value).toBeCloseTo((step * period) / (2 * Math.PI), 10);
+
+        for (let i = 0; i < 2000 && !model.lockedOnEventProperty.value; i++) {
+          model.stepTimeByPlanetAngle(id, step, true);
+        }
+        const [, firstQuadrature, , secondQuadrature] = model.eventTimesListProperty.value;
+        const forward = step > 0;
+        expect(model.lockedEventIndexProperty.value).toBe(forward ? 1 : 3);
+        expect(model.timeProperty.value).toBeCloseTo(
+          forward ? firstQuadrature : secondQuadrature - model.synodicPeriodProperty.value,
+          10,
+        );
+      });
+    }
+  }
+
+  it("does not stop on events with snapping off", () => {
+    const model = new ConfigurationsModel();
+    model.setTime(-0.001);
+    model.stepTimeByPlanetAngle(1, 0.05, false);
+    expect(model.lockedOnEventProperty.value).toBe(false);
+    expect(model.timeProperty.value).toBeCloseTo(0.05 / (2 * Math.PI) - 0.001, 10);
+  });
+});
+
+describe("ConfigurationsModel time controls", () => {
+  function playToFirstEvent(): ConfigurationsModel {
+    const model = new ConfigurationsModel();
+    model.eventActionProperty.value = EventAction.PAUSE;
+    model.setTime(model.eventTimesListProperty.value[1] - 0.001);
+    model.timer.isPlayingProperty.value = true;
+    model.step(0.1);
+    expect(model.countdownRemainingProperty.value).toBeGreaterThan(0);
+    return model;
+  }
+
+  it("resetTime() also clears a zeroed counter", () => {
+    const model = new ConfigurationsModel();
+    model.setTime(5);
+    model.zeroTimelineCounter();
+    model.resetTime();
+    expect(model.timeProperty.value + model.timelineTimeOffsetProperty.value).toBe(0);
+  });
+
+  it("a drag during a slew is not overwritten by it", () => {
+    const model = new ConfigurationsModel();
+    model.slewToEvent(0, 2);
+    model.step(0.1);
+    model.freezeAnimation();
+    model.setTimeFromTimelineDrag(-0.3, false, 0);
+    model.step(0.1);
+    model.step(1);
+    expect(model.timeProperty.value).toBe(-0.3);
+  });
+
+  it("Play during the pause at an event continues at once", () => {
+    const model = playToFirstEvent();
+    const time = model.timeProperty.value;
+    model.timer.isPlayingProperty.value = true;
+    expect(model.countdownRemainingProperty.value).toBe(0);
+    model.step(0.1);
+    expect(model.timeProperty.value).toBeGreaterThan(time);
+  });
+
+  it("canceling the pause at an event leaves the sim paused", () => {
+    const model = playToFirstEvent();
+    const time = model.timeProperty.value;
+    model.cancelCountdown();
+    model.step(10);
+    expect(model.timer.isPlayingProperty.value).toBe(false);
+    expect(model.timeProperty.value).toBe(time);
+  });
 });

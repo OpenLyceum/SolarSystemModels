@@ -151,6 +151,49 @@ describe("PtolemaicModel", () => {
     expect(model.sunAngleProperty.value).toBe(0);
   });
 
+  it("stepOnce() advances while paused, by the same amount as a playing step", () => {
+    const paused = new PtolemaicModel();
+    paused.stepOnce(1 / 60);
+    expect(paused.timer.isPlayingProperty.value).toBe(false);
+    expect(paused.ptolemaicTimeProperty.value).toBeCloseTo(paused.animationRateProperty.value / 60, 10);
+
+    const playing = new PtolemaicModel();
+    playing.timer.isPlayingProperty.value = true;
+    playing.step(1 / 60);
+    expect(paused.sunAngleProperty.value).toBe(playing.sunAngleProperty.value);
+    expect(paused.anomalyProperty.value).toBe(playing.anomalyProperty.value);
+  });
+
+  it("isRetrogradeProperty agrees with the change in ecliptic longitude", () => {
+    const model = new PtolemaicModel();
+    let backwardDays = 0;
+    for (let day = 0; day < 780; day++) {
+      const before = model.eclipticLongitudeProperty.value;
+      const wasRetrograde = model.isRetrogradeProperty.value;
+      model.stepOnce(1 / model.animationRateProperty.value);
+      const change = Math.sin(model.eclipticLongitudeProperty.value - before);
+      // Skip the days on which the motion turns around.
+      if (wasRetrograde === model.isRetrogradeProperty.value) {
+        expect(change < 0).toBe(wasRetrograde);
+      }
+      backwardDays += wasRetrograde ? 1 : 0;
+    }
+    // Mars moves backward for roughly 70 days in each 780-day synodic cycle.
+    expect(backwardDays).toBeGreaterThan(50);
+    expect(backwardDays).toBeLessThan(90);
+  });
+
+  it("matchesPresetProperty is false until a selected preset is applied, and after an edit", () => {
+    const model = new PtolemaicModel();
+    expect(model.matchesPresetProperty.value).toBe(true);
+    model.presetKeyProperty.value = 0;
+    expect(model.matchesPresetProperty.value).toBe(false);
+    model.applyPreset("venus");
+    expect(model.matchesPresetProperty.value).toBe(true);
+    model.eccentricityProperty.value = 0.15;
+    expect(model.matchesPresetProperty.value).toBe(false);
+  });
+
   it("storeMemory / recallMemory restores parameters", () => {
     const model = new PtolemaicModel();
     model.applyPreset("mars");

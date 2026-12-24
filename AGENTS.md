@@ -60,7 +60,9 @@ Keyboard drags (all single-axis `RichDragListener`s, Shift = smaller step): Ptol
 | File | Covers |
 |---|---|
 | `PtolemaicModel.test.ts` | Geometry, retrograde, superior/inferior swap, memory, trail |
-| `ConfigurationsModel.test.ts` | Kepler, elongation, synodic, event times/names, slew, timeline |
+| `ConfigurationsModel.test.ts` | Kepler, elongation, synodic, event times/names, slew, timeline, axis changes with the view attached, keyboard steps |
+| `views.test.ts` | Timeline direction and event buttons, zodiac trail, Key panel |
+| `browser/keyboard-and-pdom.spec.ts` | Arrow keys, summaries, focus (`npx playwright test tests/browser`) |
 | `TimeModel.test.ts` | Play/pause, animation rate default |
 | `memory-leak.test.ts` | Dispose regression |
 | `preferences.test.ts` | Query-parameter defaults, startup preset, constellation toggle |

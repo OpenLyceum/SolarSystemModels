@@ -56,7 +56,7 @@ apogee 106.667° and motion 0.52406°/day. The Sun and planet drive angles
 start at zero. The zodiac longitude is atan2(y, x) of the planet relative to
 Earth. Retrograde segments run toward decreasing longitude across the wrap.
 
-### Planetary### Planetary Configurations — Kepler orbits and synodic events
+### Planetary Configurations — Kepler orbits and synodic events
 
 For circular orbits about the Sun, the period in years follows Kepler’s third law.
 

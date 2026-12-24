@@ -21,7 +21,7 @@ and trail behavior.
 - `storeMemory` records orbital parameters, type and both angles. Recall pauses
   and restores them without rewinding elapsed days. `resetTime` zeroes the
   angles and clock while retaining parameters.
-- Keep `PtolemaicKeyPanel` tabs nonempty. The initial text binds to the first
+- Keep `PtolemaicKeyPanel` tabs nonempty: the description falls back to the first
   entry. To review the fixed presets or constellation snapshot against Flash,
   use `npm run decompile` and compare `PtolemaicPlanet.ts` and
   `ZodiacConstellationsData.ts` with the extracted tables.
@@ -30,9 +30,12 @@ and trail behavior.
 
 `setSemimajorAxis` updates a mutable period and normally adjusts the epoch
 to preserve the current angle. `keepEpochFixed` retains the starting angle
-instead. `ConfigurationsControlPanel` must defer a collision adjustment to a
-microtask because the slider already wrote the axis. Recheck the value before
-applying the 0.01 AU nudge to avoid overwriting a later edit.
+instead. Sliders write the axis Property directly, and the model's own listener
+(`onAxisWritten`) then updates the rest. The `writingAxes` flag keeps that listener
+quiet while the model writes an axis itself, so an angle is corrected only once.
+A collision adjustment is deferred to a microtask because the slider already wrote
+the axis. It rechecks that the orbits still coincide before the 0.01 AU nudge, so
+it cannot undo Reset All or a later edit.
 
 `calculateSystemProperties` recomputes the synodic period, offset and four
 event times together. The arrays in `EventNameKey.ts` have misleading names.
@@ -44,15 +47,18 @@ A slew takes precedence over the countdown and normal play. It uses cubic
 ease-out over 0.65 seconds of model steps and locks to the requested cycle
 and event. Keep the inclusive comparison against `nextEventTime` so landing
 exactly on an event also stops. `ConfigurationsTimeline` recycles 28 hotspots
-(seven cycles of four events). Each listener needs the current cycle and
-event of its pooled entry.
+(seven cycles of four events). The slot follows from the cycle and event, so a
+focused button keeps its event while time moves. Starting a drag cancels a slew
+or countdown, and Play during a countdown continues at once.
 
 ## Accessibility
 
 Left/right moves the Ptolemaic Sun, Configurations planets and zodiac band.
 Up/down scrubs the timeline. Shift reduces the movement. Keep the accessible
 name and focus on the timeline background rectangle that owns its keyboard
-drag. The zodiac band has its own focus stop.
+drag. The zodiac band has its own focus stop. Planet arrow keys use
+`stepTimeByPlanetAngle`, which stops on an event only when a step reaches or
+crosses it, because the pointer's snap zone is wider than a key step.
 
 ## Query parameters and preferences
 
@@ -70,5 +76,8 @@ memory, Sun drag invalidation and single-step frame timing across model and view
 `tests/ConfigurationsModel.test.ts` covers epoch preservation, equal-axis
 rejection, elongation signs, both event orders, slew locking, timeline snapping,
 a stop exactly on a frame boundary and single-step frame timing across model and view.
+It also covers presets, sliders and Reset All with the view attached, and keyboard steps.
+`tests/views.test.ts` covers timeline direction and event buttons, the zodiac trail and the Key panel.
+`tests/browser/` drives the keyboard and parallel DOM (`npx playwright test tests/browser`).
 `tests/preferences.test.ts` covers query-parameter defaults, the startup Ptolemaic
 preset surviving Reset All and the constellation figures following the preference.
